@@ -344,16 +344,6 @@
    "gruppe": "Ablage",
    "titel": "Upload-Ordner für eure Brand-Dateien",
    "link": "https://drive.google.com/drive/folders/1780WsL_C5icN3zxfBjO0R2ac1OpOh8mO"
-  },
-  {
-   "gruppe": "Arbeitsergebnisse",
-   "titel": "SEO-Check: Feedback zur Sitemap",
-   "link": "https://docs.google.com/document/d/1dQv_krMHI2O8WNkumxSCRiovDfS46zv58Itg0o2GJDw/edit?tab=t.0"
-  },
-  {
-   "gruppe": "Arbeitsergebnisse",
-   "titel": "SEO-Check: Maßnahmenplan medavis.de",
-   "link": "https://docs.google.com/spreadsheets/d/1fub8hLfnIz2QjjvN7w5OFSDaEcXt5etN_i-7jI14_MY/edit?gid=1279657219#gid=1279657219"
   }
  ],
  "agenda": {
@@ -373,16 +363,7 @@
    {
     "t": "Domain: .de oder .com/de",
     "h": "Empfehlung aus dem SEO-Check: medavis.com mit /de/, /en/ und /ch/, mit vollständigen 301-Weiterleitungen und engem Monitoring nach dem Go-live. Das Feedback fließt bis 10.12. in die Sitemap ein.",
-    "links": [
-     {
-      "titel": "Feedback zur Sitemap",
-      "link": "https://docs.google.com/document/d/1dQv_krMHI2O8WNkumxSCRiovDfS46zv58Itg0o2GJDw/edit?tab=t.0"
-     },
-     {
-      "titel": "Maßnahmenplan",
-      "link": "https://docs.google.com/spreadsheets/d/1fub8hLfnIz2QjjvN7w5OFSDaEcXt5etN_i-7jI14_MY/edit?gid=1279657219#gid=1279657219"
-     }
-    ]
+    "links": []
    },
    {
     "t": "Schweiz: Umsetzung und Struktur",
