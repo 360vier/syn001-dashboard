@@ -312,6 +312,11 @@
   },
   {
    "gruppe": "Zusammenarbeit in ClickUp",
+   "titel": "Roadmap als Zeitleiste (Gantt)",
+   "link": "https://app.clickup.com/2468338/v/g/2bafj-362575"
+  },
+  {
+   "gruppe": "Zusammenarbeit in ClickUp",
    "titel": "Protokolle",
    "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1007975"
   },
@@ -382,6 +387,10 @@
      {
       "titel": "Roadmap bis Go-live",
       "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1017535"
+     },
+     {
+      "titel": "Roadmap als Zeitleiste",
+      "link": "https://app.clickup.com/2468338/v/g/2bafj-362575"
      }
     ]
    },
