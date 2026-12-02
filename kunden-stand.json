@@ -91,15 +91,20 @@
     6
    ],
    "stichworte": [],
-   "stand": "Ausgangslage am 24.11. mit eurem Online-Marketing besprochen. Wir starten mit der deutschen Seite, Leitfrage ist die Trennung von Fachpublikum und Patienten.",
+   "stand": "Der SEO-Check der Sitemap ist seit 01.12. abgeschlossen. Empfehlung: medavis.com mit Verzeichnissen je Sprache, die Schweiz mit eigenen Sprachfassungen. Das Feedback fließt bis 10.12. in die Sitemap ein.",
    "naechstes": [
     {
      "wer": "euch",
      "text": "Wettbewerberliste und euren Leitfaden für Inhalte schicken"
     },
     {
+     "wer": "euch",
+     "text": "Domain und Schweiz entscheiden"
+    },
+    {
      "wer": "uns",
-     "text": "Schlanken Vorschlag für das Arbeitspaket SEO und KI-Sichtbarkeit machen"
+     "text": "Feedback aus dem SEO-Check in die Sitemap einarbeiten",
+     "bis": "10.12."
     }
    ]
   }
@@ -263,24 +268,35 @@
    "thema": "technik",
    "text": "Aufgabe für euch angelegt: Kündigungstermine, Domains und Zugriff auf den Quellcode der drei Seiten.",
    "ticket": "124h8htg0pf"
+  },
+  {
+   "datum": "2026-12-01",
+   "typ": "mail",
+   "thema": "orga",
+   "text": "Eure Themen für den Jour fixe: Plattform, Domain, Schweiz, Angebot und Fahrplan.",
+   "mail": "Mail „Offene Punkte / Projektstand“"
   }
  ],
  "termine": [
   {
-   "datum": "",
-   "wann": "Dezember",
-   "text": "Termin mit eurer Geschäftsführung, Datum offen",
-   "wer": "euch"
-  },
-  {
    "datum": "2026-12-11",
    "wann": "11.12.",
-   "text": "Übergabe Konzept und Mood Design (euer Wunsch)"
+   "text": "Übergabe zum Feedback: Mood Design, Management Summary und Sitemap"
   },
   {
-   "datum": "2026-12-14",
-   "wann": "KW 51",
-   "text": "Freigabe durch eure Geschäftsführung (euer Wunsch)"
+   "datum": "2026-12-18",
+   "wann": "18.12.",
+   "text": "Eure Geschäftsführung: Freigabe, Einzelseiten oder Multisite"
+  },
+  {
+   "datum": "2027-01-15",
+   "wann": "Mitte Januar",
+   "text": "Angebot für die gesamte Umsetzung (Vorschlag)"
+  },
+  {
+   "datum": "2027-01-29",
+   "wann": "Ende Januar",
+   "text": "Prototyp, Beauftragung der Umsetzung, Ende der Ideation"
   }
  ],
  "links": [
@@ -293,6 +309,11 @@
    "gruppe": "Zusammenarbeit in ClickUp",
    "titel": "Protokolle",
    "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1007975"
+  },
+  {
+   "gruppe": "Zusammenarbeit in ClickUp",
+   "titel": "Agenda und Protokoll Jour fixe 02.12.",
+   "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1017515"
   },
   {
    "gruppe": "Zusammenarbeit in ClickUp",
@@ -323,6 +344,66 @@
    "gruppe": "Ablage",
    "titel": "Upload-Ordner für eure Brand-Dateien",
    "link": "https://drive.google.com/drive/folders/1780WsL_C5icN3zxfBjO0R2ac1OpOh8mO"
+  },
+  {
+   "gruppe": "Arbeitsergebnisse",
+   "titel": "SEO-Check: Feedback zur Sitemap",
+   "link": "https://docs.google.com/document/d/1dQv_krMHI2O8WNkumxSCRiovDfS46zv58Itg0o2GJDw/edit?tab=t.0"
+  },
+  {
+   "gruppe": "Arbeitsergebnisse",
+   "titel": "SEO-Check: Maßnahmenplan medavis.de",
+   "link": "https://docs.google.com/spreadsheets/d/1fub8hLfnIz2QjjvN7w5OFSDaEcXt5etN_i-7jI14_MY/edit?gid=1279657219#gid=1279657219"
   }
- ]
+ ],
+ "agenda": {
+  "datum": "2026-12-02",
+  "titel": "Agenda Jour fixe 02.12.",
+  "sub": "Eure offenen Punkte aus Ergebnisdokumentation und Projektstand. Je Punkt halten wir fest: nächster Schritt, wer, bis wann.",
+  "link": {
+   "titel": "Agenda und Protokoll in ClickUp",
+   "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1017515"
+  },
+  "punkte": [
+   {
+    "t": "Plattform: verbundene Einzelseiten oder Multisite",
+    "h": "Die Entscheidungsvorlage ist Teil der Management Summary. Am 11.12. kommt sie zu euch zum Feedback, am 18.12. entscheidet eure Geschäftsführung.",
+    "links": []
+   },
+   {
+    "t": "Domain: .de oder .com/de",
+    "h": "Empfehlung aus dem SEO-Check: medavis.com mit /de/, /en/ und /ch/, mit vollständigen 301-Weiterleitungen und engem Monitoring nach dem Go-live. Das Feedback fließt bis 10.12. in die Sitemap ein.",
+    "links": [
+     {
+      "titel": "Feedback zur Sitemap",
+      "link": "https://docs.google.com/document/d/1dQv_krMHI2O8WNkumxSCRiovDfS46zv58Itg0o2GJDw/edit?tab=t.0"
+     },
+     {
+      "titel": "Maßnahmenplan",
+      "link": "https://docs.google.com/spreadsheets/d/1fub8hLfnIz2QjjvN7w5OFSDaEcXt5etN_i-7jI14_MY/edit?gid=1279657219#gid=1279657219"
+     }
+    ]
+   },
+   {
+    "t": "Schweiz: Umsetzung und Struktur",
+    "h": "Empfehlung: /ch/de/, /ch/fr/ und /ch/it/, aber nur mit echten Unterschieden zur deutschen Fassung (ss statt ß, Schweizer Begriffe, TARDOC, Ansprechpersonen). Zu klären: Sprachen zum Go-live und wer die Inhalte liefert.",
+    "links": []
+   },
+   {
+    "t": "Angebot und weiterer Fahrplan",
+    "h": "Unser Vorschlag: ein Angebot für die gesamte Umsetzung Mitte Januar, Beauftragung bis Ende Januar, Start im Februar. Voraussetzung sind eure Antworten auf die Fragen zum Fundament, die wir heute übergeben. Go-live zur DMEA oder zur RÖKO, unser Vorschlag: RÖKO.",
+    "links": []
+   },
+   {
+    "t": "Pflege von „Aktueller Stand“",
+    "h": "Vorschlag: Wir schreiben die Seite nach jedem Jour fixe fort und tragen neue Termine sofort ein.",
+    "links": [
+     {
+      "titel": "Aktueller Stand",
+      "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1007955"
+     }
+    ]
+   }
+  ]
+ }
 }

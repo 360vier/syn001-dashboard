@@ -209,7 +209,18 @@ verlauf_html = f'<section class="sec"><h2>Verlauf</h2><p class="lsub">Alles, was
 _lg = {}
 for x in (KS or {}).get("links", []): _lg.setdefault(x["gruppe"], []).append(x)
 links_html = "".join(f'<section class="sec"><h2>{E(g)}</h2><ul class="lk">' + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])} ↗</a></li>' for x in xs) + "</ul></section>" for g, xs in _lg.items())
-komp_html = (kpi + f'<section class="sec"><h2>Nächste Termine</h2>{term_html}</section>'
+_kag = (KS or {}).get("agenda")
+kag_html = ""
+if _kag and d(_kag["datum"]) >= heute:
+    _wann = "heute" if d(_kag["datum"]) == heute else _tag(_kag["datum"])
+    _pk = "".join(f'<li><span>{i}</span><span><b>{E(p["t"])}</b><div class="hint">{E(p["h"])}</div>'
+                  + (('<div class="hint">' + " · ".join(f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])} ↗</a>' for l in p["links"]) + '</div>') if p.get("links") else "")
+                  + '</span></li>' for i, p in enumerate(_kag["punkte"], 1))
+    _al = _kag.get("link")
+    kag_html = (f'<section class="sec"><h2>{E(_kag["titel"])} · {E(_wann)}</h2><p class="lsub">{E(_kag["sub"])}'
+                + (f' <a href="{E(_al["link"])}" target="_blank" rel="noopener">{E(_al["titel"])} ↗</a>' if _al else "")
+                + f'</p><div class="ag"><ul>{_pk}</ul></div></section>')
+komp_html = (kpi + kag_html + f'<section class="sec"><h2>Nächste Termine</h2>{term_html}</section>'
     f'<section class="sec"><h2>Wo steht was</h2><p class="lsub">Je Thema der Stand, was zuletzt passiert ist und wer als Nächstes dran ist.</p><div class="ths">{cards}</div></section>')
 angebot_html = (f'<section class="sec"><h2>{E(_w["titel"])}</h2><p class="lsub">{E(_w["sub"])}</p><div class="flow">{flow}</div></section>'
     f'<section class="sec"><h2>Gemeinsam zu klären</h2><p class="lsub">Umfang der Ergebnisse, den wir mit euch festziehen.</p><div class="fq">{fr}</div></section>'
