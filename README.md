@@ -15,7 +15,7 @@ Projektübersicht für synava/medavis zum gemeinsamen Blick im Jour fixe: in wel
 | `erzeugen.py` | liest ClickUp, die beiden JSON-Dateien und `vorlage/`, schreibt `index.html` (öffentlich) und `kundensicht.html` (dieselbe Seite ohne Dokumentgerüst, nicht im Repo) | Entwicklung |
 | `index.html` | erzeugt, nicht von Hand ändern | – |
 
-Live aus ClickUp kommen: „bei euch“ aus der Liste „Eure Aufgaben“ (synava), „bei uns“ aus den Unteraufgaben der Epics mit Status doing/blocked/acceptance; „acceptance client“ erscheint als „bei euch: Abnehmen …“. Offene Fragen, Entscheidungen zur Freigabe und bestätigte Entscheidungen kommen aus dem Decision Log; Einträge mit Ebene „intern“ oder Status „abgelöst“ erscheinen nicht. Titel und Hinweise lassen sich in `kunden-stand.json` unter `entscheidungen` je DL-Nummer überschreiben.
+Live aus ClickUp kommen: „bei euch“ aus der Liste „Eure Aufgaben“ (synava), „bei uns“ aus den Unteraufgaben der Epics mit Status doing/blocked/acceptance; „acceptance client“ erscheint als „bei euch: Abnehmen …“. Prüfschleife: Hat jemand von synava eine Aufgabe aus „Eure Aufgaben“ am oder nach dem Fälligkeitstag kommentiert (ohne Fälligkeit: überhaupt), steht sie unter „bei uns“ mit dem Tag der Rückmeldung. Was die Rückmeldung für Timeline und Agenda bedeutet, tragen wir in `kunden-stand.json` nach. Offene Fragen, Entscheidungen zur Freigabe und bestätigte Entscheidungen kommen aus dem Decision Log; Einträge mit Ebene „intern“ oder Status „abgelöst“ erscheinen nicht. Titel und Hinweise lassen sich in `kunden-stand.json` unter `entscheidungen` je DL-Nummer überschreiben.
 
 Häufige Pflege in `kunden-stand.json`:
 

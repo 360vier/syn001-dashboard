@@ -295,6 +295,20 @@
    "thema": "orga",
    "text": "Eure Themen für den Jour fixe: Plattform, Domain, Schweiz, Angebot und Fahrplan.",
    "mail": "Mail „Offene Punkte / Projektstand“"
+  },
+  {
+   "datum": "2026-12-07",
+   "typ": "ticket",
+   "thema": "design",
+   "text": "Euer Feedback zum Prototyp: Grundrichtung ruhiger, strukturierter und technischer, vor dem Detail gemeinsam abstimmen.",
+   "ticket": "124h8htgryr"
+  },
+  {
+   "datum": "2026-12-07",
+   "typ": "ticket",
+   "thema": "inhalte",
+   "text": "Inhalte im Prototyp: Platzhaltertexte statt realistischer Texte, wie von euch vorgeschlagen.",
+   "ticket": "124h8htgryq"
   }
  ],
  "termine": [
@@ -522,7 +536,7 @@
  ],
  "weg_uebergabe": {
   "titel": "Weg zur Übergabe am 11.12.",
-  "sub": "Was bis zur Übergabe zum Feedback passiert. Im Jour fixe am 02.12. klären wir eure offenen Punkte, danach arbeiten wir sie ein. Am 18.12. entscheidet eure Geschäftsführung.",
+  "sub": "Was bis zur Übergabe zum Feedback passiert. Euer Feedback zum Prototyp vom 07.12. arbeiten wir ein. Im Jour fixe am 09.12. stimmen wir die Grundrichtung des Designs mit euch ab, bevor wir ins Detail gehen. Am 18.12. entscheidet eure Geschäftsführung.",
   "von": "2026-11-24",
   "bis": "2026-12-11",
   "straenge": [
@@ -599,17 +613,24 @@
      },
      {
       "von": "2026-12-03",
-      "bis": "2026-12-08",
+      "bis": "2026-12-07",
       "art": "justieren",
       "t": "Ausarbeiten",
-      "h": "Startseite und RIS, Desktop und Mobile, Design-Tokens final"
+      "h": "Prototyp Startseite und RIS, Desktop und Mobile"
+     },
+     {
+      "von": "2026-12-08",
+      "bis": "2026-12-08",
+      "art": "justieren",
+      "t": "Überarbeiten",
+      "h": "euer Feedback"
      },
      {
       "von": "2026-12-09",
       "bis": "2026-12-09",
       "art": "jf",
       "t": "Jour fixe",
-      "h": "Vorabblick"
+      "h": "Prüfschleife"
      },
      {
       "von": "2026-12-10",
@@ -785,6 +806,11 @@
  },
  "schwerpunkte": {
   "2026-12-09": [
+   {
+    "t": "Prüfschleife Design: Grundrichtung abstimmen",
+    "h": "Euer Feedback zum Prototyp haben wir eingearbeitet: ruhiger, strukturierter, technischer. Wir stimmen die Grundrichtung gemeinsam ab, bevor wir ins Detail gehen. Bis dahin stehen im Prototyp Platzhaltertexte.",
+    "ziel": "weg"
+   },
    {
     "t": "Vorabblick auf die Übergabe am 11.12.",
     "h": "Wir zeigen den Stand, den ihr am 11.12. zum Feedback bekommt, und klären letzte Punkte.",

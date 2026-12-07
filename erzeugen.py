@@ -81,11 +81,22 @@ for lid in R["listen_epics"] + [R.get("liste_pm", "1201260000003429")]:
             epics[nr] = {"nr": nr, "name": t["name"].split("·", 1)[1].strip(), "st": t["status"]["status"], "url": url_t(t), "id": t["id"]}
 for e in epics.values(): e["k"] = kstatus(e["st"], e["nr"])
 
-bei_euch = []
+def rueckmeldung(tid):
+    """Tag des letzten Kommentars von euch (Absender nicht @360vier.de) an einer Aufgabe, sonst None."""
+    ks = [ms_tag(c["date"]) for c in get(f"/task/{tid}/comment", tok).get("comments", [])
+          if (c.get("user") or {}).get("email") and not c["user"]["email"].lower().endswith("@360vier.de")]
+    return max(ks) if ks else None
+
+# Prüfschleife: Hat synava an einer Aufgabe am oder nach dem Fälligkeitstag kommentiert (ohne Fälligkeit: überhaupt),
+# liegt der Ball bei uns. Die Aufgabe steht dann unter „bei uns“ mit dem Tag eurer Rückmeldung, nicht mehr als überfällig bei euch.
+bei_euch, beantwortet = [], []
 for t in tasks(R.get("liste_synava", "1201260000004980"), tok):
     if t.get("parent") or t["status"]["status"] in ("done", "closed") or t["status"].get("type") == "closed": continue
     if "Anreise" in t["name"]: continue
-    bei_euch.append({"wer": "euch", "text": re.sub(r"^[A-ZÄÖÜ]{3,}\s*\|\s*", "", re.sub(r"\s*·.*$", "", t["name"])).strip(), "bis": ms_tag(t.get("due_date")), "url": url_t(t)})
+    it = {"wer": "euch", "text": re.sub(r"^[A-ZÄÖÜ]{3,}\s*\|\s*", "", re.sub(r"\s*·.*$", "", t["name"])).strip(), "bis": ms_tag(t.get("due_date")), "url": url_t(t)}
+    r = rueckmeldung(t["id"])
+    if r and (not it["bis"] or r >= it["bis"]): beantwortet.append(dict(it, wer="uns", bis=None, st=f"eure Rückmeldung vom {tag(r)}", rueck=r))
+    else: bei_euch.append(it)
 
 AKTIV = {"doing": "in Arbeit", "blocked": "blockiert", "acceptance internal": "in Prüfung bei uns", "deployment": "in Arbeit", "acceptance client": "zur Abnahme bei euch"}
 _epic_nr = {e["id"]: e["nr"] for e in epics.values()}
@@ -153,8 +164,8 @@ def _thema_fuer(name):
         if any(re.search(r"\b" + re.escape(w) + r"\b", name) for w in t["stichworte"]): return t["id"]
     return TH[0]["id"]
 _nr_thema = {n: t["id"] for t in TH for n in t["epics"]}
-euch, uns = [], []
-for x in bei_euch: euch.append(dict(x, thema=_thema_fuer(x["text"])))
+euch = [dict(x, thema=_thema_fuer(x["text"])) for x in bei_euch]
+uns = [dict(x, thema=_thema_fuer(x["text"])) for x in sorted(beantwortet, key=lambda x: x["rueck"], reverse=True)]
 for n, xs in arbeit.items():
     for x in xs:
         th = _nr_thema.get(n, TH[0]["id"])
@@ -432,8 +443,8 @@ _voll = _kopf + page[page.index("<title>"):].replace("\n<main>", "\n</head><body
 if VORSCHAU:
     (HERE / "vorschau.html").write_text(_voll)
     (HERE / "vorschau-artefakt.html").write_text(page)  # gleiche Seite ohne Dokumentgerüst, zum Teilen als privates Artefakt
-    print(f"ok (Vorschau): vorschau.html, Stand {stand}, nächster Jour fixe {tag(naechster)}, {len(offen)} offen, {len(freigabe)} zur Freigabe, {len(euch)} bei euch")
+    print(f"ok (Vorschau): vorschau.html, Stand {stand}, nächster Jour fixe {tag(naechster)}, {len(offen)} offen, {len(freigabe)} zur Freigabe, {len(euch)} bei euch, {len(beantwortet)} mit eurer Rückmeldung")
     sys.exit(0)
 (HERE / "kundensicht.html").write_text(page)  # Artefakt-Fassung (ohne Dokumentgerüst)
 (HERE / "index.html").write_text(_voll)  # öffentliche Seite (GitHub Pages)
-print(f"ok: {len(epics)} Ergebnisse, Stand {stand}, nächster Jour fixe {tag(naechster)}, {len(offen)} offen, {len(freigabe)} zur Freigabe, {len(euch)} bei euch")
+print(f"ok: {len(epics)} Ergebnisse, Stand {stand}, nächster Jour fixe {tag(naechster)}, {len(offen)} offen, {len(freigabe)} zur Freigabe, {len(euch)} bei euch, {len(beantwortet)} mit eurer Rückmeldung")
