@@ -192,7 +192,6 @@ def plural(n, eins, viele): return f"{n} {eins if n == 1 else viele}"
 # ---------- Einstieg ----------
 _logo = "data:image/png;base64," + base64.b64encode((VOR / "logo-360vier-weiss.png").read_bytes()).decode()
 P = KS["projekt"]
-h1 = f'Wir sind in der <em>{E(akt["im"])}</em>.' + (f'<span>{E(ms_next["text"])} am {wtag(d(ms_next["datum"]))}</span>' if ms_next else "")
 kz = []
 if ms_next:
     _t = (d(ms_next["datum"]) - heute).days
@@ -210,9 +209,9 @@ for i, p in enumerate(PH, 1):
             + f'<span class="nr">Phase {i}</span><b>{E(p["name"])}' + ('<span class="tagm">jetzt</span>' if zst == "jetzt" else "")
             + f'</b><span class="zeit">{E(p["zeit"])}</span><p>{E(p["ergebnis"])}</p></li>')
 hero = (f'<header class="hero"><div class="wrap"><div class="top"><img class="logo" src="{_logo}" alt="360VIER"><span class="stand">Stand {stand}</span></div>'
-        f'<p class="kicker">{E(P["kicker"])}</p><h1>{h1}</h1><p class="lead">{E(P["satz"])}</p><ul class="kz">{"".join(kz)}</ul>'
+        f'<h1 class="kicker">{E(P["kicker"])}</h1>'
         f'<div class="plan"><div class="plan-kopf"><h2>Zeitplan</h2><span>{E(P["ziel"])}</span></div><ol class="phs" style="--n:{len(PH)}">{phs}</ol>'
-        f'<p class="plan-fuss">{E(P["hinweis"])}</p></div></div></header>')
+        f'<p class="plan-fuss">{E(P["hinweis"])}</p></div><ul class="kz">{"".join(kz)}</ul></div></header>')
 
 # ---------- Jour fixe: Agenda aus Phase und Stand ----------
 ag = []
