@@ -186,7 +186,7 @@ def links_ev(x):
     if x.get("mail"): o += f' <span class="mail">· {E(x["mail"])}</span>'
     return o
 def kopf(label, titel, intro=""):
-    return f'<p class="label">{E(label)}</p><h2>{titel}</h2>' + (f'<p class="intro">{intro}</p>' if intro else "")
+    return (f'<p class="label">{E(label)}</p>' if label else "") + f'<h2>{titel}</h2>' + (f'<p class="intro">{intro}</p>' if intro else "")
 def plural(n, eins, viele): return f"{n} {eins if n == 1 else viele}"
 
 # ---------- Einstieg ----------
@@ -218,18 +218,19 @@ hero = (f'<header class="hero"><div class="wrap"><div class="top"><img class="lo
 ag = []
 def ag_li(titel, hint="", punkte=(), ziel=None, ziel_text="", cls="", marke=""):
     pu = ("<ul>" + "".join(f"<li>{x}</li>" for x in punkte) + "</ul>") if punkte else ""
+    if ziel == "lieferungen": ziel, ziel_text = "ia", ZIEL["ia"]
     zu = f'<a class="zu" href="#{ziel}">{E(ziel_text)} →</a>' if ziel else ""
     ag.append(f'<li class="{cls}"><div><h3>{E(titel)}{marke}</h3>' + (f"<p>{hint}</p>" if hint else "") + pu + zu + "</div></li>")
-ZIEL = {"weg": "Zum Weg zur Übergabe", "entscheidungen": "Zu den Entscheidungen", "lieferungen": "Zu den Lieferungen", "aufgaben": "Zu den Aufgaben"}
+ZIEL = {"weg": "Zur Timeline", "entscheidungen": "Zu den Entscheidungen", "ia": "Zur Informationsarchitektur", "aufgaben": "Zu den Aufgaben"}
 _seit_ev = [x for x in EV if d(x["datum"]) >= seit]
 ag_li(f"Seit dem letzten Jour fixe am {tag(letzter)}" if letzter else "Seit dem Start",
-      plural(len(_seit_ev), "Eintrag", "Einträge") + " im Verlauf." if _seit_ev else "Seitdem ist nichts Neues eingetragen.",
-      [f'<span class="f">{tag(d(x["datum"]))}</span> {E(x["text"])}' for x in _seit_ev[:4]], "verlauf", "Zum Verlauf")
+      "" if _seit_ev else "Seitdem ist nichts Neues eingetragen.",
+      [f'<span class="f">{tag(d(x["datum"]))}</span> {E(x["text"])}' for x in _seit_ev[:4]])
 _neu = [x for x in LF if d(x["datum"]) >= seit]
 if _neu:
     ag_li("Neue Lieferungen ansehen", "Euer erster Eindruck, und bis wann ihr Feedback gebt.",
           [f'<a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])}</a> <span class="f">· {E(x["status"])}</span>' for x in _neu],
-          "lieferungen", ZIEL["lieferungen"])
+          "ia", ZIEL["ia"])
 for x in (KAG or {}).get("punkte", []):
     ag_li(x["t"], E(x.get("h", "")), [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])} ↗</a>' for l in x.get("links", [])],
           x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer")
@@ -301,7 +302,7 @@ if WEG:
     leg = ('<ul class="leg"><li><i style="background:#e2f0d2"></i>erarbeiten</li><li><i style="background:var(--ink)"></i>Jour fixe mit euch</li>'
            '<li><i style="border:1.5px dashed #8c918a"></i>externer Blick</li><li><i style="background:var(--amber-soft)"></i>justieren und ausarbeiten</li>'
            '<li><i style="background:var(--brand)"></i>Übergabe</li><li><i style="background:var(--red);width:3px"></i>heute</li></ul>')
-    sek_weg = (f'<section class="sek" id="weg">' + kopf("Weg zur Übergabe", E(WEG["titel"]), E(WEG["sub"]))
+    sek_weg = (f'<section class="sek" id="weg">' + kopf("", "Timeline", E(WEG["sub"]))
                + f'<div class="card weg"><div class="wg" style="--n:{len(tage)}">{"".join(g)}</div>{leg}<div class="wl">{wl}</div></div></section>')
 
 # ---------- Entscheidungen ----------
@@ -316,7 +317,7 @@ def dl_liste(xs):
     return f'<ul class="dl">{o}</ul>'
 _z = (f'<ul class="zahlen"><li><i class="dot"></i><b>{len(bestaetigt)}</b> bestätigt</li><li><i class="dot ring"></i><b>{len(freigabe)}</b> zur Freigabe</li>'
       f'<li><i class="dot d-orange"></i><b>{len(offen)}</b> offen</li></ul>')
-sek_ent = (f'<section class="sek" id="entscheidungen">' + kopf("Zu entscheiden", f'{plural(len(offen), "Frage wartet", "Fragen warten")} auf eine Entscheidung.',
+sek_ent = (f'<section class="sek" id="entscheidungen">' + kopf("", "Entscheidungen",
            "Aus unserem gemeinsamen Entscheidungslog. Zur Freigabe heißt: gemeinsam erarbeitet, eure Freigabe steht aus. Bestätigt heißt: von euch freigegeben.")
            + _z + f'<div class="ent">{"".join(ek(x) for x in offen)}</div>'
            + (f'<details class="card mehr"><summary>{plural(len(freigabe), "Entscheidung wartet", "Entscheidungen warten")} auf eure Freigabe <span class="muted">nach Bereich</span></summary>{dl_liste(freigabe)}</details>' if freigabe else "")
@@ -331,7 +332,7 @@ def zl_euch(x):
 def zl_uns(x):
     return (f'<li><span>{E(x["text"])}</span><span class="r">' + (f'<span>{E(x["st"])}</span>' if x.get("st") else "") + (tk(x.get("url")) or "<span>ohne Ticket</span>")
             + f'</span><span class="th">{E(TNAME.get(x["thema"], ""))}</span></li>')
-sek_auf = (f'<section class="sek" id="aufgaben">' + kopf("Aufgaben", "Wer gerade was zu tun hat", "Live aus ClickUp. Bei euch steht Überfälliges oben.")
+sek_auf = (f'<section class="sek" id="aufgaben">' + kopf("", "Aufgaben", "Live aus ClickUp. Bei euch steht Überfälliges oben.")
            + f'<div class="auf"><div class="card spalte"><h3><i class="dot d-orange"></i>Bei euch<span class="n">{len(euch)}</span></h3><ul class="zl">'
            + ("".join(zl_euch(x) for x in euch) or '<li class="leer">Gerade nichts offen.</li>')
            + f'</ul></div><div class="card spalte"><h3><i class="dot" style="--c:var(--ink)"></i>Bei uns<span class="n">{len(uns)}</span></h3><ul class="zl">'
@@ -347,7 +348,7 @@ sek_lief = (f'<section class="sek" id="lieferungen">' + kopf("Lieferungen", "Was
 IA = KS.get("informationsarchitektur") or {}
 _ia = "".join(f'<a class="card lc" href="{E(x["link"])}" target="_blank" rel="noopener"><span class="m"><span>{E(x["art"])}</span><span>·</span><span>{E(x["stand"])}</span></span>'
               f'<h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Öffnen ↗</span></a>' for x in IA.get("artefakte", []))
-sek_ia = (f'<section class="sek" id="ia">' + kopf("Informationsarchitektur", "Struktur, Seiten und Anfragen", E(IA.get("sub", "")))
+sek_ia = (f'<section class="sek" id="ia">' + kopf("", "Informationsarchitektur", E(IA.get("sub", "")))
           + f'<div class="lief">{_ia}</div></section>') if _ia else ""
 
 # ---------- Themen ----------
@@ -377,11 +378,11 @@ for bl in R["bloecke"]:
         erows += (f'<button type="button" class="row" data-detail="erg-{n}"><span class="n">{n}</span><div><b>{E(R["ergebnis"].get(str(n), p.get("e", "")))}</b>'
                   f'<span>{E(p.get("l", ""))}</span></div>{chip(k, STC.get(k, "s-offen"))}<span class="mehr-p">Details</span></button>')
         hin = R.get("hinweis", {}).get(str(n), "")
-        etpl += (f'<template id="d-erg-{n}"><div class="dk"><p class="label dl0">Ergebnis {n} · {E(bl["name"])}</p><h3>{E(R["ergebnis"].get(str(n), ""))}</h3>'
+        etpl += (f'<template id="d-erg-{n}"><div class="dk"><p class="label dl0">Deliverable {n} · {E(bl["name"])}</p><h3>{E(R["ergebnis"].get(str(n), ""))}</h3>'
                  f'<p class="dsub">{E(p.get("s", ""))}</p><div class="blk2"><p class="lab">Umfang und wann es fertig ist</p><p>{E(R["scope"].get(str(n), ""))}</p></div>'
                  + (f'<div class="blk2"><p class="lab">Gemeinsam klären</p><p>{E(p["k"])}</p></div>' if p.get("k") else "")
                  + f'<div class="blk2"><p class="lab">Stand</p><p>{chip(k, STC.get(k, "s-offen"))}' + (f' {E(hin)}' if hin else "") + "</p></div></div></template>")
-sek_erg = (f'<section class="sek" id="ergebnisse">' + kopf("Angebot", "Neun Ergebnisse bis zur Freigabe des Prototyps", "So haben wir das Angebot in unserer Planung abgebildet. Ein Klick zeigt Umfang, offene Punkte und Stand.")
+sek_erg = (f'<section class="sek" id="ergebnisse">' + kopf("", "Deliverables", "So haben wir das Angebot in unserer Planung abgebildet. Ein Klick zeigt Umfang, offene Punkte und Stand.")
            + f'<div class="card rows erg">{erows}</div>{etpl}</section>')
 
 # ---------- Verlauf ----------
@@ -398,8 +399,8 @@ sek_vl = (f'<section class="sek" id="verlauf">' + kopf("Verlauf", "Was passiert 
           + "</section>")
 
 # ---------- Seite ----------
-SEK = [("jourfixe", "Jour fixe", sek_jf), ("weg", "Weg zur Übergabe", sek_weg), ("entscheidungen", "Entscheidungen", sek_ent), ("aufgaben", "Aufgaben", sek_auf),
-       ("ia", "Informationsarchitektur", sek_ia), ("lieferungen", "Lieferungen", sek_lief), ("themen", "Themen", sek_th), ("ergebnisse", "Ergebnisse", sek_erg), ("verlauf", "Verlauf", sek_vl)]
+SEK = [("jourfixe", "Jour fixe", sek_jf), ("weg", "Timeline", sek_weg), ("entscheidungen", "Entscheidungen", sek_ent), ("aufgaben", "Aufgaben", sek_auf),
+       ("ia", "Informationsarchitektur", sek_ia), ("ergebnisse", "Deliverables", sek_erg)]
 SEK = [s for s in SEK if s[2]]
 snav = '<nav class="snav" aria-label="Abschnitte"><div class="wrap"><ul>' + "".join(f'<li><a href="#{i}">{E(n)}</a></li>' for i, n, _ in SEK) + "</ul></div></nav>"
 _lg = {}
@@ -410,7 +411,7 @@ fuss = ('<footer class="fuss"><div class="wrap"><p class="label">Links und Ablag
 css = (VOR / "stil.css").read_text(); js = (VOR / "seite.js").read_text()
 page = ('<title>Projektstand synava medavis</title>\n'
         '<meta name="claude:search" content="Projektübersicht zum Website-Relaunch von medavis.de für den gemeinsamen Jour fixe: Phase und Zeitplan, '
-        'Agenda, offene Entscheidungen, Aufgaben, Arbeitsstände der Informationsarchitektur und Verlauf. Dunkler Einstieg, danach helle Karten, '
+        'Agenda, offene Entscheidungen, Aufgaben, Arbeitsstände der Informationsarchitektur und Deliverables. Dunkler Einstieg, danach helle Karten, '
         'die sich für Details aufklappen lassen. Auch Projektdashboard oder Statusseite.">\n<meta name="claude:viewport-fit-sides" content="cover">\n'
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">\n'
