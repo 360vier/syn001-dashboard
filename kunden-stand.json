@@ -309,6 +309,13 @@
    "thema": "inhalte",
    "text": "Inhalte im Prototyp: Platzhaltertexte statt realistischer Texte, wie von euch vorgeschlagen.",
    "ticket": "124h8htgryq"
+  },
+  {
+   "datum": "2026-12-07",
+   "typ": "ticket",
+   "thema": "inhalte",
+   "text": "Textarbeit an den ConceptCards: Ihr habt die Arbeit im Claude-Artefakt getestet, wir bleiben dabei.",
+   "ticket": "124h8htgryn"
   }
  ],
  "termine": [
@@ -731,7 +738,7 @@
     "titel": "ConceptCards",
     "art": "Claude-Artefakt",
     "stand": "Arbeitsstand 07.12.",
-    "text": "Je Seite die Abschnitte in ihrer Reihenfolge, als Vorlage fürs Design.",
+    "text": "Je Seite die Abschnitte in ihrer Reihenfolge, als Vorlage fürs Design. An den Texten arbeiten wir gemeinsam direkt hier.",
     "link": "https://claude.ai/artifact/KxeHQxnpVFNvzD1i4pQZ33"
    },
    {
