@@ -3,7 +3,11 @@
  "jour_fixe": {
   "erster": "2026-11-18",
   "zeit": "11:00",
-  "titel": "Jour fixe"
+  "titel": "Jour fixe",
+  "aussetzen": [
+   "2026-12-23",
+   "2026-12-30"
+  ]
  },
  "themen": [
   {
@@ -52,7 +56,7 @@
     5
    ],
    "stichworte": [],
-   "stand": "Sitemap v1 mit 85 Seiten und Navigationsmodell liegen seit 19.11. bei euch zur Abnahme, acht Seitentypen sind festgelegt.",
+   "stand": "Die Sitemap liegt seit 26.11. überarbeitet bei euch, eure Kommentare sind eingearbeitet. Seit 27.11. zeigen die ConceptCards, was auf welcher Seite erzählt wird, mit acht Vorlagen fürs Design.",
    "naechstes": [
     {
      "wer": "gemeinsam",
@@ -270,6 +274,22 @@
    "ticket": "124h8htg0pf"
   },
   {
+   "datum": "2026-11-26",
+   "typ": "lieferung",
+   "thema": "sitemap",
+   "text": "Sitemap überarbeitet: eure Kommentare zu Lösungen und Support eingearbeitet, Sicht Navigation ergänzt.",
+   "link": "https://claude.ai/artifact/WJV7kh3nezGCwp5FiBL9jg",
+   "link_text": "Sitemap"
+  },
+  {
+   "datum": "2026-11-27",
+   "typ": "lieferung",
+   "thema": "sitemap",
+   "text": "ConceptCards: je Seite die Abschnitte in ihrer Reihenfolge, acht Vorlagen fürs Design.",
+   "link": "https://claude.ai/artifact/KxeHQxnpVFNvzD1i4pQZ33",
+   "link_text": "ConceptCards"
+  },
+  {
    "datum": "2026-12-01",
    "typ": "mail",
    "thema": "orga",
@@ -337,8 +357,13 @@
   },
   {
    "gruppe": "Arbeitsergebnisse",
-   "titel": "Sitemap v1 medavis.de",
+   "titel": "Sitemap medavis.de",
    "link": "https://claude.ai/artifact/WJV7kh3nezGCwp5FiBL9jg"
+  },
+  {
+   "gruppe": "Arbeitsergebnisse",
+   "titel": "ConceptCards medavis.de",
+   "link": "https://claude.ai/artifact/KxeHQxnpVFNvzD1i4pQZ33"
   },
   {
    "gruppe": "Arbeitsergebnisse",
@@ -403,6 +428,361 @@
       "link": "https://app.clickup.com/2468338/docs/2bafj-349055/2bafj-1007955"
      }
     ]
+   }
+  ]
+ },
+ "projekt": {
+  "kicker": "Website-Plattform medavis · synava-Gruppe",
+  "satz": "Wir bauen für die synava-Gruppe eine gemeinsame Website-Plattform, medavis.de zieht als erste Seite darauf. Hier siehst du, wo wir stehen, was als Nächstes kommt und was wir im Jour fixe klären.",
+  "ziel": "Go-live 2027 zur DMEA oder zur RÖKO, unser Vorschlag: RÖKO",
+  "hinweis": "Arbeitsstand zur Übersicht, keine verbindliche Planung."
+ },
+ "phasen": [
+  {
+   "id": "kickoff",
+   "name": "Kick-off und Workshop",
+   "im": "Kick-off-Phase",
+   "von": "2026-10-15",
+   "bis": "2026-11-17",
+   "zeit": "Oktober bis 17.11.",
+   "ergebnis": "Workshop am 10.11., Ergebnisdokumentation am 17.11."
+  },
+  {
+   "id": "konzept",
+   "name": "Konzepte",
+   "im": "Konzeptphase",
+   "von": "2026-11-18",
+   "bis": "2026-12-11",
+   "zeit": "18.11. bis 11.12.",
+   "ergebnis": "Sitemap, Mood Design und Management Summary",
+   "meilenstein": {
+    "datum": "2026-12-11",
+    "kurz": "zur Übergabe",
+    "text": "Übergabe zum Feedback"
+   },
+   "jf": [
+    {
+     "t": "Liegen wir im Plan zur Übergabe?",
+     "h": "Was muss bis zum nächsten Jour fixe passieren, und wo braucht ihr mehr Zeit?",
+     "ziel": "weg"
+    }
+   ]
+  },
+  {
+   "id": "freigabe",
+   "name": "Freigabe",
+   "im": "Freigabephase",
+   "von": "2026-12-12",
+   "bis": "2026-12-18",
+   "zeit": "bis 18.12.",
+   "ergebnis": "Euer Feedback, dann entscheidet eure Geschäftsführung: verbundene Einzelseiten oder Multisite",
+   "meilenstein": {
+    "datum": "2026-12-18",
+    "kurz": "zur Entscheidung",
+    "text": "Entscheidung eurer Geschäftsführung"
+   },
+   "jf": [
+    {
+     "t": "Euer Feedback zur Übergabe durchgehen",
+     "h": "Was ist klar, was justieren wir vor der Entscheidung am 18.12.?",
+     "ziel": "entscheidungen"
+    }
+   ]
+  },
+  {
+   "id": "screen",
+   "name": "Prototyp und Angebot",
+   "im": "Prototypphase",
+   "von": "2026-12-19",
+   "bis": "2027-01-29",
+   "zeit": "bis Ende Januar",
+   "ergebnis": "Klickbarer Prototyp, Angebot für die gesamte Umsetzung Mitte Januar",
+   "meilenstein": {
+    "datum": "2027-01-29",
+    "kurz": "zur Beauftragung",
+    "text": "Prototyp und Beauftragung der Umsetzung"
+   },
+   "jf": [
+    {
+     "t": "Stand Prototyp zeigen",
+     "h": "Welche Seitentypen sind fertig, wo fehlt euer Feedback?",
+     "ziel": "lieferungen"
+    }
+   ]
+  },
+  {
+   "id": "golive",
+   "name": "Umsetzung",
+   "im": "Umsetzung",
+   "von": "2027-02-01",
+   "bis": "2027-05-31",
+   "zeit": "ab Februar 2027",
+   "ausblick": true,
+   "ergebnis": "Go-live zur DMEA oder zur RÖKO, unser Vorschlag: RÖKO"
+  }
+ ],
+ "weg_uebergabe": {
+  "titel": "Weg zur Übergabe am 11.12.",
+  "sub": "Was bis zur Übergabe zum Feedback passiert. Im Jour fixe am 02.12. klären wir eure offenen Punkte, danach arbeiten wir sie ein. Am 18.12. entscheidet eure Geschäftsführung.",
+  "von": "2026-11-24",
+  "bis": "2026-12-11",
+  "straenge": [
+   {
+    "name": "Informationsarchitektur",
+    "sub": "Sitemap, Seitentypen, Einstiege",
+    "schritte": [
+     {
+      "von": "2026-11-24",
+      "bis": "2026-11-30",
+      "art": "erarbeiten",
+      "t": "Erarbeiten",
+      "h": "Seitentypen, Einstiege, Taxonomien, Sprachseiten, Sitemap"
+     },
+     {
+      "von": "2026-12-01",
+      "bis": "2026-12-01",
+      "art": "extern",
+      "t": "SEO-Check",
+      "h": "erste Erkenntnisse"
+     },
+     {
+      "von": "2026-12-02",
+      "bis": "2026-12-02",
+      "art": "jf",
+      "t": "Jour fixe",
+      "h": "Domain, Schweiz"
+     },
+     {
+      "von": "2026-12-03",
+      "bis": "2026-12-08",
+      "art": "justieren",
+      "t": "Einarbeiten",
+      "h": "Feedback aus dem SEO-Check in die Sitemap"
+     },
+     {
+      "von": "2026-12-09",
+      "bis": "2026-12-09",
+      "art": "jf",
+      "t": "Jour fixe",
+      "h": "Vorabblick"
+     },
+     {
+      "von": "2026-12-10",
+      "bis": "2026-12-10",
+      "art": "justieren",
+      "t": "Fertigstellen"
+     },
+     {
+      "von": "2026-12-11",
+      "bis": "2026-12-11",
+      "art": "uebergabe",
+      "t": "Übergabe"
+     }
+    ]
+   },
+   {
+    "name": "Mood Design und Designsystem",
+    "sub": "auf Basis eures CD",
+    "schritte": [
+     {
+      "von": "2026-11-24",
+      "bis": "2026-12-01",
+      "art": "erarbeiten",
+      "t": "Erarbeiten",
+      "h": "Zwei Gestaltungsrichtungen aus dem medavis-CD, Basis der Design-Tokens"
+     },
+     {
+      "von": "2026-12-02",
+      "bis": "2026-12-02",
+      "art": "jf",
+      "t": "Jour fixe",
+      "h": "Richtung wählen"
+     },
+     {
+      "von": "2026-12-03",
+      "bis": "2026-12-08",
+      "art": "justieren",
+      "t": "Ausarbeiten",
+      "h": "Startseite und RIS, Desktop und Mobile, Design-Tokens final"
+     },
+     {
+      "von": "2026-12-09",
+      "bis": "2026-12-09",
+      "art": "jf",
+      "t": "Jour fixe",
+      "h": "Vorabblick"
+     },
+     {
+      "von": "2026-12-10",
+      "bis": "2026-12-10",
+      "art": "justieren",
+      "t": "Fertigstellen"
+     },
+     {
+      "von": "2026-12-11",
+      "bis": "2026-12-11",
+      "art": "uebergabe",
+      "t": "Übergabe"
+     }
+    ]
+   },
+   {
+    "name": "Management Summary",
+    "sub": "Vorlage für eure Geschäftsführung",
+    "schritte": [
+     {
+      "von": "2026-11-24",
+      "bis": "2026-12-01",
+      "art": "erarbeiten",
+      "t": "Erarbeiten",
+      "h": "Kernaussagen: Plattform, Multisite oder verbundene Seiten, medavis in der synava-Gruppe"
+     },
+     {
+      "von": "2026-12-02",
+      "bis": "2026-12-02",
+      "art": "jf",
+      "t": "Jour fixe",
+      "h": "Richtung"
+     },
+     {
+      "von": "2026-12-03",
+      "bis": "2026-12-08",
+      "art": "justieren",
+      "t": "Ausarbeiten",
+      "h": "Empfehlung, Für und Wider, Anschauung aus Informationsarchitektur und Mood Design"
+     },
+     {
+      "von": "2026-12-09",
+      "bis": "2026-12-09",
+      "art": "jf",
+      "t": "Jour fixe",
+      "h": "Vorabblick"
+     },
+     {
+      "von": "2026-12-10",
+      "bis": "2026-12-10",
+      "art": "justieren",
+      "t": "Fertigstellen"
+     },
+     {
+      "von": "2026-12-11",
+      "bis": "2026-12-11",
+      "art": "uebergabe",
+      "t": "Übergabe"
+     }
+    ]
+   }
+  ]
+ },
+ "lieferungen": [
+  {
+   "datum": "2026-11-27",
+   "titel": "ConceptCards medavis.de",
+   "text": "Was auf welcher Seite erzählt wird: je Seite die Abschnitte in ihrer Reihenfolge, dazu acht Vorlagen fürs Design.",
+   "status": "zum Feedback",
+   "link": "https://claude.ai/artifact/KxeHQxnpVFNvzD1i4pQZ33"
+  },
+  {
+   "datum": "2026-11-26",
+   "titel": "Sitemap medavis.de",
+   "text": "Seitenstruktur, Navigation als Vorschau, SEO-Einstiege und Regeln. Eure Kommentare zu Lösungen und Support sind eingearbeitet.",
+   "status": "zur Abnahme",
+   "link": "https://claude.ai/artifact/WJV7kh3nezGCwp5FiBL9jg"
+  },
+  {
+   "datum": "2026-11-17",
+   "titel": "Ergebnisdokumentation Workshop",
+   "text": "Zielbild, Zielgruppen und Plattform aus dem Workshop am 10.11. Euer Feedback läuft über das Miro-Board.",
+   "status": "Feedback läuft",
+   "link": "https://miro.com/app/board/uXjVER3wrrM=/"
+  }
+ ],
+ "informationsarchitektur": {
+  "sub": "Die wichtigsten Arbeitsstände zur Struktur von medavis.de, immer in der neuesten Fassung. Kommentieren könnt ihr direkt dort.",
+  "artefakte": [
+   {
+    "titel": "Sitemap und Navigation",
+    "art": "Claude-Artefakt",
+    "stand": "Arbeitsstand 07.12.",
+    "text": "Alle Seiten von medavis.de in ihrer Struktur, dazu die Sicht auf die Navigation.",
+    "link": "https://claude.ai/artifact/WJV7kh3nezGCwp5FiBL9jg"
+   },
+   {
+    "titel": "ConceptCards",
+    "art": "Claude-Artefakt",
+    "stand": "Arbeitsstand 07.12.",
+    "text": "Je Seite die Abschnitte in ihrer Reihenfolge, als Vorlage fürs Design.",
+    "link": "https://claude.ai/artifact/KxeHQxnpVFNvzD1i4pQZ33"
+   },
+   {
+    "titel": "Anfragestrecken",
+    "art": "Claude-Artefakt",
+    "stand": "Arbeitsstand 27.11.",
+    "text": "Wie Anfragen über die Seite laufen: Schritte, Pflichtfelder und Medienbrüche je Strecke.",
+    "link": "https://claude.ai/artifact/7uE6wEktpLPqQ2RHpxRLuT"
+   },
+   {
+    "titel": "Miro-Board",
+    "art": "Miro",
+    "stand": "laufend",
+    "text": "Konzept und euer Feedback zur Workshop-Dokumentation.",
+    "link": "https://miro.com/app/board/uXjVER3wrrM=/"
+   }
+  ]
+ },
+ "entscheidungen": {
+  "DL-019": {
+   "frage": "Verbundene Einzelseiten oder Multisite?",
+   "hinweis": "Tendenz: verbundene Einzelseiten mit wiederverwendbaren Modulen, weil viele Funktionen dezentral sind.",
+   "liegt_bei": "eurer Geschäftsführung, auf Basis unserer Empfehlung",
+   "jf": true
+  },
+  "DL-026": {
+   "frage": "„Lösungen“ oder „Produkte“, und wie heißt der Bereich für die Einrichtungen?",
+   "hinweis": "Dazu: Gliederung von Wissen und Aktuelles und der Weg für Patientinnen und Patienten. Tendenz „Lösungen“.",
+   "liegt_bei": "euch und uns gemeinsam",
+   "jf": true
+  },
+  "DL-027": {
+   "frage": "Hauptdomain .de oder .com?",
+   "hinweis": "Hängt an den Sprachen und am Verzeichnis für die Schweiz.",
+   "liegt_bei": "euch, in einem eigenen Termin"
+  },
+  "DL-029": {
+   "frage": "radiance365 eigenständig oder in medavis integriert?",
+   "hinweis": "Ihr klärt das am 11.12. mit Produktmanagement und Geschäftsführung. Bis dahin bleibt radiance365 eine eigene Marke.",
+   "liegt_bei": "eurer Geschäftsführung"
+  },
+  "DL-040": {
+   "frage": "Hosting und Cookie-Banner",
+   "hinweis": "Ihr folgt unserer Empfehlung, sobald Begründung und Vergleich vorliegen. Auftragsverarbeitung und technische Maßnahmen prüfen euer Einkauf und eure Informationssicherheit.",
+   "liegt_bei": "uns (Empfehlung), dann eurem Einkauf"
+  },
+  "DL-042": {
+   "frage": "Ziehen alle sechs Sites mit dem medavis-Go-live zu uns um?",
+   "hinweis": "Betrifft Hosting und Betreuung der Sites, die heute bei eurem bisherigen Dienstleister liegen.",
+   "liegt_bei": "euch"
+  },
+  "DL-043": {
+   "frage": "Terminbuchung: Microsoft Bookings oder Calendly?",
+   "hinweis": "Tendenz Microsoft Bookings, der Test läuft.",
+   "liegt_bei": "euch"
+  },
+  "DL-044": {
+   "frage": "Wer ist die IT-Ansprechperson bei euch?",
+   "hinweis": "Für Domains, DNS und gegebenenfalls Single Sign-on.",
+   "liegt_bei": "euch"
+  },
+  "DL-032": {
+   "frage": "Strategisches Konzept und Übersichts-Design gibt die Geschäftsführung von medavis frei, die Details gibt eure Ansprechperson im Projekt frei"
+  }
+ },
+ "schwerpunkte": {
+  "2026-12-09": [
+   {
+    "t": "Vorabblick auf die Übergabe am 11.12.",
+    "h": "Wir zeigen den Stand, den ihr am 11.12. zum Feedback bekommt, und klären letzte Punkte.",
+    "ziel": "weg"
    }
   ]
  }

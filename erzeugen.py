@@ -1,12 +1,26 @@
 #!/usr/bin/env python3
-"""Kundensicht SYN001 (Projektübersicht für den Jour fixe) aus ClickUp.
-Nur Epics vom Typ Epic, Status in Kundensprache, keine Stunden, keine Beschreibungen,
-keine Teamnamen. Regeln: regeln.json. Ausgabe: kundensicht.html (Artefakt-Seite ohne Skeleton) und index.html (öffentliche Seite)."""
-import json, subprocess, urllib.request, datetime as dt, html, pathlib
+"""Kundensicht SYN001: Projektstand für den Jour fixe, aus ClickUp und kunden-stand.json.
+
+Ausgabe: index.html (öffentliche Seite) und kundensicht.html (Artefakt-Fassung ohne Dokumentgerüst).
+  python3 erzeugen.py --vorschau          schreibt nur vorschau.html und vorschau-artefakt.html (privat, stehen in .gitignore)
+  python3 erzeugen.py --heute=2026-12-03  rechnet mit einem anderen Tag (zum Prüfen)
+Gestaltung: vorlage/stil.css, Verhalten: vorlage/seite.js, Logo: vorlage/logo-360vier-weiss.png.
+Status in Kundensprache, keine Stunden, keine Beschreibungen aus ClickUp, keine Teamnamen. Regeln: regeln.json."""
+import json, subprocess, urllib.request, datetime as dt, html, pathlib, re, sys, base64, hashlib
+
 HERE = pathlib.Path(__file__).parent
+VOR = HERE / "vorlage"
 R = json.load(open(HERE / "regeln.json"))
+KS = json.loads((HERE / "kunden-stand.json").read_text())
 API = "https://api.clickup.com/api/v2"
 E = html.escape
+VORSCHAU = "--vorschau" in sys.argv
+_h = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--heute=")]
+heute = dt.date.fromisoformat(_h[0]) if _h else dt.date.today()
+jetzt_std = 0 if _h else dt.datetime.now().hour
+stand = heute.strftime("%d.%m.%Y")
+
+
 def token():
     import os
     if os.environ.get("CLICKUP_TOKEN"): return os.environ["CLICKUP_TOKEN"].strip()
@@ -21,9 +35,9 @@ def get(path, tok):
 def tasks(list_id, tok):
     out, page = [], 0
     while True:
-        d = get(f"/list/{list_id}/task?include_closed=true&subtasks=true&page={page}", tok)
-        out += d.get("tasks", [])
-        if d.get("last_page", True) or not d.get("tasks"): break
+        d_ = get(f"/list/{list_id}/task?include_closed=true&subtasks=true&page={page}", tok)
+        out += d_.get("tasks", [])
+        if d_.get("last_page", True) or not d_.get("tasks"): break
         page += 1
     return out
 def kstatus(st, nr):
@@ -31,318 +45,395 @@ def kstatus(st, nr):
     for k, vs in R["status_text"].items():
         if st in vs: return k
     return "in Arbeit"
-def d(s): return dt.date.fromisoformat(s)
-def dd(ms): return dt.datetime.fromtimestamp(int(ms) / 1000).strftime("%d.%m.") if ms else "–"
+def cf(t, name):
+    for c in t.get("custom_fields", []):
+        if c["name"] != name: continue
+        v = c.get("value")
+        if c["type"] == "drop_down" and v is not None:
+            for i, o in enumerate(c["type_config"].get("options", [])):
+                if o.get("orderindex", i) == v: return o["name"]
+            return None
+        return v
+def d(s):
+    """ISO-Datum, oder deutsch „10.12.“ / „10.12.2026“; ohne Jahr das nächstliegende zu heute."""
+    m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})?", s.strip())
+    if not m: return dt.date.fromisoformat(s)
+    if m[3]: return dt.date(int(m[3]), int(m[2]), int(m[1]))
+    return min((dt.date(heute.year + j, int(m[2]), int(m[1])) for j in (-1, 0, 1)), key=lambda x: abs((x - heute).days))
+def ms_tag(ms): return dt.datetime.fromtimestamp(int(ms) / 1000).date() if ms else None
+WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+WTL = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+def tag(x): return x.strftime("%d.%m.")
+def wtag(x): return f"{WT[x.weekday()]} {tag(x)}"
+def spanne(v, b):
+    if v == b: return tag(v)
+    return (v.strftime("%d.") if v.month == b.month else tag(v)) + "–" + tag(b)
+def url_t(t): return t.get("url") or "https://app.clickup.com/t/" + t["id"]
+
+# ---------- Daten aus ClickUp ----------
 tok = token()
-epics = {}
-ALLE = {}
+epics, ALLE = {}, {}
 for lid in R["listen_epics"] + [R.get("liste_pm", "1201260000003429")]:
     for t in tasks(lid, tok):
         ALLE[t["id"]] = t
-        if lid not in R["listen_epics"]: continue
-        if t.get("custom_item_id") == R["epic_typ_id"] and not t.get("parent"):
+        if lid in R["listen_epics"] and t.get("custom_item_id") == R["epic_typ_id"] and not t.get("parent"):
             nr = int(t["name"].split("·")[0].strip())
-            epics[nr] = {"nr": nr, "name": t["name"].split("·", 1)[1].strip(), "st": t["status"]["status"], "abgabe": dd(t.get("due_date")), "url": t.get("url") or "https://app.clickup.com/t/" + t["id"], "id": t["id"]}
+            epics[nr] = {"nr": nr, "name": t["name"].split("·", 1)[1].strip(), "st": t["status"]["status"], "url": url_t(t), "id": t["id"]}
 for e in epics.values(): e["k"] = kstatus(e["st"], e["nr"])
-import re as _re
+
 bei_euch = []
 for t in tasks(R.get("liste_synava", "1201260000004980"), tok):
     if t.get("parent") or t["status"]["status"] in ("done", "closed") or t["status"].get("type") == "closed": continue
     if "Anreise" in t["name"]: continue
-    bei_euch.append({"wer": "synava", "name": _re.sub(r"\s*·.*$", "", t["name"]).strip(), "bis": dd(t.get("due_date")) if t.get("due_date") else "", "url": t.get("url") or "https://app.clickup.com/t/" + t["id"]})
-bei_euch.sort(key=lambda x: (x["bis"] == "", x["bis"][3:5] + x["bis"][:2] if x["bis"] else ""))
-KS = json.loads((HERE / "kunden-stand.json").read_text()) if (HERE / "kunden-stand.json").exists() else None
-dl = [t for t in tasks(R["liste_decision_log"], tok) if t["status"]["status"] in R["entscheidungen_status_sichtbar"]]
-heute = dt.date.today(); stand = dt.datetime.now().strftime("%d.%m.%Y")
-chip = {"offen": "c-offen", "in Arbeit": "c-arbeit", "wartet auf euch": "c-wartet", "zur Abnahme bei euch": "c-abnahme", "abgenommen": "c-fertig"}
-# Zeitstrahl
-Z = R["zeitstrahl"]; t0, t1 = d(Z["start"]), d(Z["ende"]); span = (t1 - t0).days
-def pct(day): return max(0, min(100, (d(day) - t0).days / span * 100))
-def phase_status(ph):
-    ks = [epics[n]["k"] for n in ph["epics"] if n in epics]
-    if ks and all(k == "abgenommen" for k in ks): return "fertig"
-    if any(k in ("in Arbeit", "wartet auf euch", "zur Abnahme bei euch") for k in ks): return "aktiv"
-    return "geplant"
-monate = []
-m = dt.date(t0.year, t0.month, 1)
-while m <= t1:
-    monate.append(m); m = dt.date(m.year + (m.month == 12), (m.month % 12) + 1, 1)
-mon_html = "".join(f'<span style="left:{pct(max(m, t0).isoformat()):.1f}%">{m.strftime("%b")}</span>' for m in monate if m >= t0 or (m.month, m.year) == (t0.month, t0.year))
-ph_html = ""
-for ph in Z["phasen"]:
-    l, r = pct(ph["von"]), pct(ph["bis"])
-    ph_html += f'<div class="ph ph-{phase_status(ph)}" style="left:{l:.1f}%;width:{r-l:.1f}%" title="{E(ph["name"])}: {ph["von"][8:]}.{ph["von"][5:7]}. bis {ph["bis"][8:]}.{ph["bis"][5:7]}."><span>{E(ph["name"])}</span></div>'
-ms_html = "".join(f'<div class="ms{" ms-done" if ms.get("erledigt") else ""}{" ms-alt" if i % 2 else ""}" style="left:{pct(ms["datum"]):.1f}%"><i></i><span>{E(ms["text"])}<br><b>{d(ms["datum"]).strftime("%d.%m.")}</b></span></div>' for i, ms in enumerate(Z["meilensteine"]))
-heute_html = f'<div class="now" style="left:{pct(heute.isoformat()):.1f}%"><span>heute</span></div>' if t0 <= heute <= t1 else ""
-# Ergebnisse je Phase
-erg_html = ""
-for ph in Z["phasen"]:
-    erg_html += f'<h2>{E(ph["name"])}</h2>'
-    for n in ph["epics"]:
-        e = epics.get(n)
-        if not e: continue
-        hint = R["hinweis"].get(str(n), "")
-        erg_html += (f'<div class="r"><div class="t">{E(R["ergebnis"].get(str(n), e["name"]))}' + (f'<div class="hint">{E(hint)}</div>' if hint else "") + '</div>'
-                     f'<span class="c {chip[e["k"]]}">{E(e["k"])}</span><span class="d">{E(e["abgabe"])}</span></div>')
-scope_html = "".join(f'<div class="r r2"><div class="t"><span class="nr">{n}</span>{E(epics[n]["name"])}<div class="hint">{E(R["scope"].get(str(n), ""))}</div></div><span class="c {chip[epics[n]["k"]]}">{E(epics[n]["k"])}</span></div>' for n in sorted(epics))
-li = lambda items: "".join(f'<li><span>{E(a)}</span><span>{E(b)}</span></li>' for a, b in items)
-next_html = li([(x["datum"], x["text"]) for x in R["naechste_schritte"]])
-mitw_html = li([(x["wann"], x["text"]) for x in R["mitwirkung"]])
-term_html = li([(x["datum"], x["text"]) for x in R["termine"]])
-ents_html = li([(t["name"].split("·")[0].strip(), t["name"].split("·", 1)[1].strip()) for t in sorted(dl, key=lambda x: x["name"])]) if dl else f'<li><span></span><span class="muted">{E(R["entscheidungen_fallback"])}</span></li>'
-n_fertig = sum(e["k"] == "abgenommen" for e in epics.values()); n_aktiv = sum(e["k"] in ("in Arbeit", "wartet auf euch", "zur Abnahme bei euch") for e in epics.values())
+    bei_euch.append({"wer": "euch", "text": re.sub(r"^[A-ZÄÖÜ]{3,}\s*\|\s*", "", re.sub(r"\s*·.*$", "", t["name"])).strip(), "bis": ms_tag(t.get("due_date")), "url": url_t(t)})
 
-_ag = R.get("agenda")
-agenda_html = ""
-if _ag and d(_ag["datum"]) >= dt.date.today():
-    agenda_html = f'<h2>{E(_ag["titel"])}</h2><div class="ag"><ul>' + "".join(
-        f'<li><span>{i}</span><span><b>{E(p["t"])}</b><div class="hint">{E(p["h"])}</div></span></li>' for i, p in enumerate(_ag["punkte"], 1)) + "</ul></div>"
-
-_li = R.get("leitidee"); _le = R.get("leistung")
-leit_html = ""
-if _li:
-    leit_html = f'<h2>{E(_li["titel"])}</h2><p class="lsub">{E(_li["quelle"])}</p><div class="li3">' + "".join(f'<div><b>{E(p["t"])}</b><span>{E(p["h"])}</span></div>' for p in _li["punkte"]) + "</div>"
-leist_html = ""
-if _le:
-    parts = [f'<h2>{E(_le["titel"])}</h2><p class="lsub">{E(_le["sub"])}</p>']
-    for bname, nrs in _le["bloecke"]:
-        cards = []
-        for n in nrs:
-            p = _le["pos"][str(n)]; e = epics.get(n)
-            meta = f'<span class="c {chip[e["k"]]}">{E(e["k"])}</span><span class="d">{E(e["abgabe"])}</span>' if e else ""
-            cards.append(f'<div class="cd"><div class="top"><h3><i>{n}</i>{E(p["e"])}</h3><div class="meta">{meta}</div></div><div class="lst">{E(p["l"])}</div><div class="sk">{E(p["s"])}</div><div class="kl"><small>Gemeinsam klären</small>{E(p["k"])}</div></div>')
-        parts.append(f'<div class="bl">{E(bname)}</div><div class="cards">{"".join(cards)}</div>')
-    leist_html = "".join(parts)
-
-_k = R["kompakt"]; _le = R["leistung"]
-fr = "".join(f'<div><b>{E(t)}</b><ul>' + "".join(f"<li>{E(q)}</li>" for q in qs) + "</ul></div>" for t, qs in _k["fragen"])
-mt = '<div class="row"><span>Meilenstein</span><span>Laut Angebot</span><span>Ergebnisse</span><span>Euer Wunsch (Fragebogen 03.11.)</span></div>' + "".join(
-    f'<div class="row"><b>{E(x["m"])}</b><span>{E(x["a"])}</span><span>{E(x["e"])}</span><span class="w">{E(x["w"])}</span></div>' for x in _k["meilensteine"])
-neu_je_nr = {}
-ep = ""
-for bname, nrs in _le["bloecke"]:
-    ep += f'<div class="gh">{E(bname)}</div>'
-    for n in nrs:
-        p = _le["pos"][str(n)]; e = epics.get(n)
-        chipx = f'<span class="c {chip[e["k"]]}">{E(e["k"])}</span>' if e else ""
-        nx = neu_je_nr.get(n) if KS else None
-        neu = f'<em class="neu">Neu {E(d(nx["datum"]).strftime("%d.%m."))}: {E(nx["text"].split(":")[0])}</em>' if nx else ""
-        _tt = f'<a href="{E(e["url"])}" target="_blank" rel="noopener">{E(p["e"])}</a>' if e else E(p["e"])
-        ep += f'<div class="row"><span class="n">{n}</span><div class="t"><b>{_tt}</b><span>{E(p["l"])}</span>{neu}</div>{chipx}</div>'
-_w = _k["weg"]; _cls = {"erledigt": "f-done", "jetzt": "f-now", "Ziel": "f-goal"}
-flow = '<div class="ar">→</div>'.join(f'<div class="st {_cls.get(x["s"], "")}"><em>{E(x["s"]) if x["s"] else "&nbsp;"}</em><b>{E(x["t"])}</b><span>{E(x["h"])}</span></div>' for x in _w["schritte"])
 AKTIV = {"doing": "in Arbeit", "blocked": "blockiert", "acceptance internal": "in Prüfung bei uns", "deployment": "in Arbeit", "acceptance client": "zur Abnahme bei euch"}
 _epic_nr = {e["id"]: e["nr"] for e in epics.values()}
 def _sauber(n):
-    n = _re.sub(r"^\s*\d+(?:\.\d+)?\s*·\s*", "", n)
-    return _re.sub(r"^(?:IA|UX|Delivery|PM)\s*•\s*", "", n).strip()
+    n = re.sub(r"^\s*\d+(?:\.\d+)?\s*·\s*", "", n)
+    return re.sub(r"^(?:IA|UX|Delivery|PM)\s*•\s*", "", n).strip()
 arbeit = {}
 for t in ALLE.values():
     nr = _epic_nr.get(t.get("parent"))
     st = t["status"]["status"]
     if nr and st in AKTIV:
-        arbeit.setdefault(nr, []).append({"name": _sauber(t["name"]), "st": AKTIV[st], "url": t.get("url") or "https://app.clickup.com/t/" + t["id"], "bei_euch": st == "acceptance client"})
-# Wo steht was: je Thema Stand, Zuletzt (Termine, Mails, Tickets), Als Nächstes (live aus ClickUp + gesetzt)
-TH = KS["themen"]; EV = sorted(KS["ereignisse"], key=lambda x: x["datum"], reverse=True)
-TNAME = {t["id"]: t["titel"] for t in TH}
-SRC = {"termin": "Termin", "mail": "Mail", "ticket": "Ticket"}
-WER = {"euch": ("bei euch", "w-syn"), "uns": ("bei uns", "w-360"), "gemeinsam": ("gemeinsam", "w-gem")}
+        arbeit.setdefault(nr, []).append({"name": _sauber(t["name"]), "st": AKTIV[st], "url": url_t(t), "bei_euch": st == "acceptance client"})
+
+# Entscheidungslog: nur was euch betrifft. Offen = offene Frage, zur Freigabe = eure Freigabe steht aus, bestätigt = freigegeben.
+DLX = KS.get("entscheidungen", {})
+CLUSTER = {"PM": "Zusammenarbeit", "Design": "Design", "Technik": "Technik"}
+ent = []
+for t in tasks(R["liste_decision_log"], tok):
+    st, typ, eb, kf = t["status"]["status"], cf(t, "Typ"), cf(t, "Ebene"), cf(t, "Kundenfreigabe")
+    if eb == "intern" or st == "abgelöst": continue
+    m = re.match(r"\s*(DL-\d+)\s*·\s*(.+)", t["name"])
+    if not m: continue
+    did, titel = m.group(1), re.sub(r"^Offen:\s*", "", m.group(2)).strip()
+    if typ == "Offene Frage": art = "offen"
+    elif st == "bestätigt" or kf == "ja": art = "bestaetigt"
+    elif kf == "ausstehend": art = "freigabe"
+    else: continue
+    o = DLX.get(did, {})
+    ent.append({"id": did, "titel": o.get("frage", titel), "hinweis": o.get("hinweis", ""), "wer": "euch" if eb == "Kunde" else "gemeinsam",
+                "liegt": o.get("liegt_bei") or ("euch" if eb == "Kunde" else "euch und uns gemeinsam"), "art": art,
+                "cluster": CLUSTER.get(cf(t, "Cluster"), "Weitere"), "jf": bool(o.get("jf"))})
+ent.sort(key=lambda x: int(x["id"][3:]))
+offen = sorted([x for x in ent if x["art"] == "offen"], key=lambda x: (not x["jf"], x["wer"] != "euch", int(x["id"][3:])))
+freigabe = [x for x in ent if x["art"] == "freigabe"]
+bestaetigt = [x for x in ent if x["art"] == "bestaetigt"]
+
+# ---------- Termine, Phase, Themen ----------
+JF = KS["jour_fixe"]; j0 = d(JF["erster"]); _aus = set(JF.get("aussetzen", []))
+jf_alle, _k = [], j0
+while _k <= heute + dt.timedelta(days=200):
+    if _k.isoformat() not in _aus: jf_alle.append(_k)
+    _k += dt.timedelta(days=7)
+jf_nr = {x: i + 1 for i, x in enumerate(jf_alle)}
+naechster = next(x for x in jf_alle if x > heute or (x == heute and jetzt_std < 12))
+_i = jf_alle.index(naechster)
+letzter = jf_alle[_i - 1] if _i else None
+danach = jf_alle[_i + 1]
+seit = letzter or j0
+SCHWER = KS.get("schwerpunkte", {})  # je Datum ein Schwerpunkt, ergänzt die erzeugte Agenda
+KAG = KS.get("agenda")  # feste Agenda für genau einen Termin (datum, titel, sub, link, punkte); ersetzt dann Phase, Fragen und Aufgaben
+if not (KAG and KAG.get("datum") and d(KAG["datum"]) == naechster): KAG = None
+
+PH = KS["phasen"]
+for p in PH: p["v"], p["b"] = d(p["von"]), d(p["bis"])
+akt = next((p for p in PH if p["v"] <= heute <= p["b"]), next((p for p in PH if p["v"] > heute), PH[-1]))
+ms_next = next((p["meilenstein"] for p in PH if p.get("meilenstein") and d(p["meilenstein"]["datum"]) >= heute), None)
+WEG = KS.get("weg_uebergabe")
+if WEG and d(WEG["bis"]) < heute: WEG = None
+
+TH = KS["themen"]; TNAME = {t["id"]: t["titel"] for t in TH}
+EV = sorted(KS["ereignisse"], key=lambda x: x["datum"], reverse=True)
+LF = sorted(KS.get("lieferungen", []), key=lambda x: x["datum"], reverse=True)
 def _thema_fuer(name):
     for t in TH:
-        if any(_re.search(r"\b" + _re.escape(w) + r"\b", name) for w in t["stichworte"]): return t["id"]
+        if any(re.search(r"\b" + re.escape(w) + r"\b", name) for w in t["stichworte"]): return t["id"]
     return TH[0]["id"]
-def _tag(s): return d(s).strftime("%d.%m.")
-def _links(x):
+_nr_thema = {n: t["id"] for t in TH for n in t["epics"]}
+euch, uns = [], []
+for x in bei_euch: euch.append(dict(x, thema=_thema_fuer(x["text"])))
+for n, xs in arbeit.items():
+    for x in xs:
+        th = _nr_thema.get(n, TH[0]["id"])
+        if x["bei_euch"]: euch.append({"wer": "euch", "text": "Abnehmen: " + x["name"], "bis": None, "url": x["url"], "thema": th})
+        else: uns.append({"wer": "uns", "text": x["name"], "st": x["st"], "url": x["url"], "thema": th})
+for t in TH:
+    for x in t.get("naechstes", []):
+        it = {"wer": x["wer"], "text": x["text"], "bis": d(x["bis"]) if x.get("bis") else None, "url": x.get("url"), "thema": t["id"]}
+        (uns if x["wer"] == "uns" else euch).append(it)
+def _ueber(x): return bool(x.get("bis")) and x["bis"] < heute
+euch.sort(key=lambda x: (not _ueber(x), x.get("bis") is None, x.get("bis") or heute, x["wer"] == "gemeinsam"))
+n_ueber = sum(_ueber(x) for x in euch)
+
+# ---------- Bausteine ----------
+WER = {"euch": "bei euch", "uns": "bei uns", "gemeinsam": "gemeinsam"}
+STC = {"offen": "s-offen", "in Arbeit": "s-arbeit", "blockiert": "s-wartet", "in Prüfung bei uns": "s-arbeit", "wartet auf euch": "s-wartet",
+       "zur Abnahme bei euch": "s-abnahme", "abgenommen": "s-fertig"}
+SRC = {"termin": "Termin", "mail": "Mail", "ticket": "Ticket", "lieferung": "Lieferung"}
+def chip(text, cls): return f'<span class="chip {cls}">{E(text)}</span>'
+def wer_chip(w): return chip(WER[w], "w-" + w)
+def tk(url, txt="Ticket"): return f'<a href="{E(url)}" target="_blank" rel="noopener">{E(txt)} ↗</a>' if url else ""
+def faellig(x):
+    if not x.get("bis"): return ""
+    return f'<span class="ueber">überfällig seit {tag(x["bis"])}</span>' if _ueber(x) else f'<span>bis {tag(x["bis"])}</span>'
+def links_ev(x):
     o = ""
     if x.get("link"): o += f' <a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x.get("link_text") or "ansehen")} ↗</a>'
     if x.get("ticket"): o += f' <a href="https://app.clickup.com/t/{E(x["ticket"])}" target="_blank" rel="noopener">Ticket ↗</a>'
     if x.get("mail"): o += f' <span class="mail">· {E(x["mail"])}</span>'
     return o
-nx = {t["id"]: [] for t in TH}
-for x in bei_euch: nx[_thema_fuer(x["name"])].append({"wer": "euch", "text": x["name"], "bis": x["bis"], "url": x["url"]})
-_nr_thema = {n: t["id"] for t in TH for n in t["epics"]}
-for n, xs in arbeit.items():
-    for x in xs:
-        nx[_nr_thema.get(n, TH[0]["id"])].append({"wer": "euch" if x["bei_euch"] else "uns", "text": ("Abnehmen: " if x["bei_euch"] else "") + x["name"], "bis": "", "url": x["url"], "st": None if x["bei_euch"] else x["st"]})
-for t in TH:
-    for x in t.get("naechstes", []): nx[t["id"]].append({"wer": x["wer"], "text": x["text"], "bis": x.get("bis", ""), "url": x.get("url")})
-_wo = {"euch": 0, "gemeinsam": 1, "uns": 2}
-def _row_n(x):
-    w, c = WER[x["wer"]]
-    tk = f'<a href="{E(x["url"])}" target="_blank" rel="noopener">Ticket ↗</a>' if x.get("url") else '<span class="mut2">ohne Ticket</span>'
-    bis = f'<span class="d">bis {E(x["bis"])}</span>' if x.get("bis") else ('<span class="d">' + E(x["st"]) + '</span>' if x.get("st") else '<span class="d"></span>')
-    return f'<li class="nx"><span class="who {c}">{w}</span><span class="tx">{E(x["text"])}</span>{bis}{tk}</li>'
-cards = ""
-n_euch = sum(1 for xs in nx.values() for x in xs if x["wer"] == "euch")
-n_uns = sum(1 for xs in nx.values() for x in xs if x["wer"] == "uns")
+def kopf(label, titel, intro=""):
+    return f'<p class="label">{E(label)}</p><h2>{titel}</h2>' + (f'<p class="intro">{intro}</p>' if intro else "")
+def plural(n, eins, viele): return f"{n} {eins if n == 1 else viele}"
+
+# ---------- Einstieg ----------
+_logo = "data:image/png;base64," + base64.b64encode((VOR / "logo-360vier-weiss.png").read_bytes()).decode()
+P = KS["projekt"]
+h1 = f'Wir sind in der <em>{E(akt["im"])}</em>.' + (f'<span>{E(ms_next["text"])} am {wtag(d(ms_next["datum"]))}</span>' if ms_next else "")
+kz = []
+if ms_next:
+    _t = (d(ms_next["datum"]) - heute).days
+    kz.append(f'<li><a href="#{"weg" if WEG else "jourfixe"}"><i class="dot d-brand"></i><b>{_t}</b><span>{"Tag" if _t == 1 else "Tage"} {E(ms_next["kurz"])}</span></a></li>')
+kz.append(f'<li><a href="#entscheidungen"><i class="dot d-orange"></i><b>{len(offen)}</b><span>offene {"Frage" if len(offen) == 1 else "Fragen"}</span></a></li>')
+kz.append(f'<li><a href="#aufgaben"><i class="dot ring d-orange"></i><b>{len(euch)}</b><span>{"Aufgabe" if len(euch) == 1 else "Aufgaben"} bei euch'
+          + (f', {n_ueber} überfällig' if n_ueber else "") + '</span></a></li>')
+kz.append(f'<li><a href="#jourfixe"><i class="dot ring d-hell"></i><b>{wtag(naechster)}</b><span>{E(JF["zeit"])} · nächster Jour fixe</span></a></li>')
+phs = ""
+for i, p in enumerate(PH, 1):
+    if p["b"] < heute: zst, pp = "fertig", 100
+    elif p["v"] <= heute: zst, pp = "jetzt", round(((heute - p["v"]).days + .5) / ((p["b"] - p["v"]).days + 1) * 100, 1)
+    else: zst, pp = ("ausblick" if p.get("ausblick") else "kommt"), 0
+    phs += (f'<li class="ph {zst}" style="--p:{pp}%"><span class="bar"><i></i></span>' + ('<span class="heute">Heute</span>' if zst == "jetzt" else "")
+            + f'<span class="nr">Phase {i}</span><b>{E(p["name"])}' + ('<span class="tagm">jetzt</span>' if zst == "jetzt" else "")
+            + f'</b><span class="zeit">{E(p["zeit"])}</span><p>{E(p["ergebnis"])}</p></li>')
+hero = (f'<header class="hero"><div class="wrap"><div class="top"><img class="logo" src="{_logo}" alt="360VIER"><span class="stand">Stand {stand}</span></div>'
+        f'<p class="kicker">{E(P["kicker"])}</p><h1>{h1}</h1><p class="lead">{E(P["satz"])}</p><ul class="kz">{"".join(kz)}</ul>'
+        f'<div class="plan"><div class="plan-kopf"><h2>Zeitplan</h2><span>{E(P["ziel"])}</span></div><ol class="phs" style="--n:{len(PH)}">{phs}</ol>'
+        f'<p class="plan-fuss">{E(P["hinweis"])}</p></div></div></header>')
+
+# ---------- Jour fixe: Agenda aus Phase und Stand ----------
+ag = []
+def ag_li(titel, hint="", punkte=(), ziel=None, ziel_text="", cls="", marke=""):
+    pu = ("<ul>" + "".join(f"<li>{x}</li>" for x in punkte) + "</ul>") if punkte else ""
+    zu = f'<a class="zu" href="#{ziel}">{E(ziel_text)} →</a>' if ziel else ""
+    ag.append(f'<li class="{cls}"><div><h3>{E(titel)}{marke}</h3>' + (f"<p>{hint}</p>" if hint else "") + pu + zu + "</div></li>")
+ZIEL = {"weg": "Zum Weg zur Übergabe", "entscheidungen": "Zu den Entscheidungen", "lieferungen": "Zu den Lieferungen", "aufgaben": "Zu den Aufgaben"}
+_seit_ev = [x for x in EV if d(x["datum"]) >= seit]
+ag_li(f"Seit dem letzten Jour fixe am {tag(letzter)}" if letzter else "Seit dem Start",
+      plural(len(_seit_ev), "Eintrag", "Einträge") + " im Verlauf." if _seit_ev else "Seitdem ist nichts Neues eingetragen.",
+      [f'<span class="f">{tag(d(x["datum"]))}</span> {E(x["text"])}' for x in _seit_ev[:4]], "verlauf", "Zum Verlauf")
+_neu = [x for x in LF if d(x["datum"]) >= seit]
+if _neu:
+    ag_li("Neue Lieferungen ansehen", "Euer erster Eindruck, und bis wann ihr Feedback gebt.",
+          [f'<a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])}</a> <span class="f">· {E(x["status"])}</span>' for x in _neu],
+          "lieferungen", ZIEL["lieferungen"])
+for x in (KAG or {}).get("punkte", []):
+    ag_li(x["t"], E(x.get("h", "")), [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])} ↗</a>' for l in x.get("links", [])],
+          x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer")
+for x in SCHWER.get(naechster.isoformat(), []):
+    ag_li(x["t"], E(x.get("h", "")), (), x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer", '<span class="tag jf">Schwerpunkt</span>')
+for x in ([] if KAG else akt.get("jf", [])):
+    ag_li(x["t"], E(x.get("h", "")), (), x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "", f'<span class="tag">{E(akt["name"])}</span>')
+if offen and not KAG:
+    _jf = [x for x in offen if x["jf"]] or offen[:3]
+    ag_li(f'{plural(len(offen), "offene Frage", "offene Fragen")} klären',
+          (f'{plural(len(_jf), "gehört", "gehören")} in diesen Termin. ' if any(x["jf"] for x in offen) else "")
+          + f'Dazu {plural(len(freigabe), "Entscheidung wartet", "Entscheidungen warten")} auf eure Freigabe.',
+          [f'{E(x["titel"])} <span class="f">· liegt bei {E(x["liegt"])}</span>' for x in _jf[:3]], "entscheidungen", ZIEL["entscheidungen"])
+if euch and not KAG:
+    ag_li("Was wir von euch brauchen", plural(len(euch), "Aufgabe", "Aufgaben") + " bei euch" + (f", {n_ueber} davon überfällig." if n_ueber else "."),
+          [E(x["text"]) + (f' <span class="f{" ueber" if _ueber(x) else ""}">· {"überfällig seit" if _ueber(x) else "bis"} {tag(x["bis"])}</span>' if x.get("bis") else "") for x in euch[:4]],
+          "aufgaben", ZIEL["aufgaben"])
+_bis = []
+for x in KS["termine"]:
+    if x["datum"] and naechster < d(x["datum"]) <= danach: _bis.append((d(x["datum"]), f'<span class="f">{E(x["wann"])}</span> {E(x["text"])}'))
+if WEG:
+    for s in WEG["straenge"]:
+        for x in s["schritte"]:
+            v, b = d(x["von"]), d(x["bis"])
+            if x["art"] != "jf" and naechster < v <= danach:
+                _bis.append((v, f'<span class="f">{spanne(v, b)}</span> {E(s["name"])}: {E(x["t"])}'))
+ag_li(f"Bis zum Jour fixe am {tag(danach)}", "Was bis zum nächsten Termin passiert.", [t for _, t in sorted(_bis, key=lambda y: y[0])],
+      "weg" if WEG else None, ZIEL["weg"])
+_tl = []
+for x in jf_alle[_i:_i + 3]:
+    sp = SCHWER.get(x.isoformat())
+    _tl.append((x, f'<li class="jfz"><span class="w">{wtag(x)}</span><span>Jour fixe {jf_nr[x]}, {E(JF["zeit"])}' + (f' · {E(sp[0]["t"])}' if sp else "") + "</span></li>"))
+for x in KS["termine"]:
+    if x["datum"] and d(x["datum"]) >= heute:
+        _tl.append((d(x["datum"]), f'<li><span class="w">{E(x["wann"])}</span><span>{E(x["text"])}' + (f'<br>{wer_chip(x["wer"])}' if x.get("wer") == "euch" else "") + "</span></li>"))
+_tl = "".join(t for _, t in sorted(_tl, key=lambda y: y[0])[:8])
+sek_jf = (f'<section class="sek" id="jourfixe">' + kopf(f"Nächster Jour fixe · Nr. {jf_nr[naechster]}", f'{WTL[naechster.weekday()]}, {tag(naechster)}, {E(JF["zeit"])} Uhr',
+          (E(KAG["sub"]) + (f' <a href="{E(KAG["link"]["link"])}" target="_blank" rel="noopener">{E(KAG["link"]["titel"])} ↗</a>' if KAG.get("link") else "")) if KAG else
+          "Die Agenda ergibt sich aus Phase und Stand: feste Punkte in jedem Termin, dazu der Schwerpunkt dieser Woche. Jeder Punkt führt zu den Details weiter unten.")
+          + f'<div class="jfl"><ol class="ag">{"".join(ag)}</ol><div class="seite"><div class="card box"><h3>Termine</h3><ul class="tl">{_tl}</ul></div></div></div></section>')
+
+# ---------- Weg zur Übergabe ----------
+sek_weg = ""
+if WEG:
+    v0, b0 = d(WEG["von"]), d(WEG["bis"])
+    tage = [v0 + dt.timedelta(days=i) for i in range((b0 - v0).days + 1) if (v0 + dt.timedelta(days=i)).weekday() < 5]
+    jf_tage = {x["von"] for s in WEG["straenge"] for x in s["schritte"] if x["art"] == "jf"}
+    g = []
+    _wk = {}
+    for i, x in enumerate(tage): _wk.setdefault(x.isocalendar()[1], []).append(i)
+    for kw, idx in _wk.items(): g.append(f'<div class="kw" style="grid-row:1;grid-column:{idx[0] + 2}/span {len(idx)}">KW {kw}</div>')
+    for i, x in enumerate(tage):
+        cls = ("heute " if x == heute else "") + ("jft" if x.isoformat() in jf_tage else "")
+        g.append(f'<div class="tg {cls}" style="grid-row:2;grid-column:{i + 2}">{"heute" if x == heute else WT[x.weekday()]}<br><b>{x.strftime("%d.")}</b></div>')
+    wl = ""
+    for r, s in enumerate(WEG["straenge"], 3):
+        g.append(f'<div class="zn" style="grid-row:{r};grid-column:1">{E(s["name"])}<span>{E(s["sub"])}</span></div>')
+        li = ""
+        for x in s["schritte"]:
+            v, b = max(d(x["von"]), v0), min(d(x["bis"]), b0)
+            si = next(i for i, y in enumerate(tage) if y >= v); ei = max(i for i, y in enumerate(tage) if y <= b)
+            vb = " vorbei" if b < heute else ""
+            g.append(f'<div class="blk {x["art"]}{vb}" style="grid-row:{r};grid-column:{si + 2}/{ei + 3}"><b>{E(x["t"])}</b>{E(x.get("h", ""))}</div>')
+            li += f'<li class="{x["art"]}"><span class="w">{spanne(v, b)}</span><span><b>{E(x["t"])}</b> {E(x.get("h", ""))}</span></li>'
+        wl += f'<div><h3>{E(s["name"])}<span>{E(s["sub"])}</span></h3><ol>{li}</ol></div>'
+    _hi = next((i for i, y in enumerate(tage) if y >= heute), None)
+    if _hi is not None and v0 <= heute:
+        g.append(f'<div class="now" style="grid-row:2/{3 + len(WEG["straenge"])};grid-column:{_hi + 2}" aria-hidden="true"></div>')
+    leg = ('<ul class="leg"><li><i style="background:#e2f0d2"></i>erarbeiten</li><li><i style="background:var(--ink)"></i>Jour fixe mit euch</li>'
+           '<li><i style="border:1.5px dashed #8c918a"></i>externer Blick</li><li><i style="background:var(--amber-soft)"></i>justieren und ausarbeiten</li>'
+           '<li><i style="background:var(--brand)"></i>Übergabe</li><li><i style="background:var(--red);width:3px"></i>heute</li></ul>')
+    sek_weg = (f'<section class="sek" id="weg">' + kopf("Weg zur Übergabe", E(WEG["titel"]), E(WEG["sub"]))
+               + f'<div class="card weg"><div class="wg" style="--n:{len(tage)}">{"".join(g)}</div>{leg}<div class="wl">{wl}</div></div></section>')
+
+# ---------- Entscheidungen ----------
+def ek(x):
+    return (f'<article class="card ek"><div class="id"><span>{E(x["id"])}</span><span>{E(x["cluster"])}</span>' + ('<span class="tag jf">im Jour fixe</span>' if x["jf"] else "")
+            + f'</div><h3>{E(x["titel"])}</h3>' + (f'<p>{E(x["hinweis"])}</p>' if x["hinweis"] else "") + f'<p class="lb">Liegt bei <b>{E(x["liegt"])}</b></p></article>')
+def dl_liste(xs):
+    o, grp = "", None
+    for x in sorted(xs, key=lambda y: (y["cluster"], int(y["id"][3:]))):
+        if x["cluster"] != grp: o += f'<li class="grp">{E(x["cluster"])}</li>'; grp = x["cluster"]
+        o += f'<li class="e"><span class="i">{E(x["id"])}</span><span>{E(x["titel"])}</span>{wer_chip(x["wer"])}</li>'
+    return f'<ul class="dl">{o}</ul>'
+_z = (f'<ul class="zahlen"><li><i class="dot"></i><b>{len(bestaetigt)}</b> bestätigt</li><li><i class="dot ring"></i><b>{len(freigabe)}</b> zur Freigabe</li>'
+      f'<li><i class="dot d-orange"></i><b>{len(offen)}</b> offen</li></ul>')
+sek_ent = (f'<section class="sek" id="entscheidungen">' + kopf("Zu entscheiden", f'{plural(len(offen), "Frage wartet", "Fragen warten")} auf eine Entscheidung.',
+           "Aus unserem gemeinsamen Entscheidungslog. Zur Freigabe heißt: gemeinsam erarbeitet, eure Freigabe steht aus. Bestätigt heißt: von euch freigegeben.")
+           + _z + f'<div class="ent">{"".join(ek(x) for x in offen)}</div>'
+           + (f'<details class="card mehr"><summary>{plural(len(freigabe), "Entscheidung wartet", "Entscheidungen warten")} auf eure Freigabe <span class="muted">nach Bereich</span></summary>{dl_liste(freigabe)}</details>' if freigabe else "")
+           + (f'<details class="card mehr"><summary>{len(bestaetigt)} bestätigt <span class="muted">nach Bereich</span></summary>{dl_liste(bestaetigt)}</details>' if bestaetigt else "")
+           + "</section>")
+
+# ---------- Aufgaben ----------
+def zl_euch(x):
+    r = faellig(x) + tk(x.get("url"))
+    return (f'<li><span>{E(x["text"])}</span><span class="r">{r or "<span>ohne Ticket</span>"}</span>'
+            f'<span class="th">{E(TNAME.get(x["thema"], ""))}' + (" · gemeinsam" if x["wer"] == "gemeinsam" else "") + "</span></li>")
+def zl_uns(x):
+    return (f'<li><span>{E(x["text"])}</span><span class="r">' + (f'<span>{E(x["st"])}</span>' if x.get("st") else "") + (tk(x.get("url")) or "<span>ohne Ticket</span>")
+            + f'</span><span class="th">{E(TNAME.get(x["thema"], ""))}</span></li>')
+sek_auf = (f'<section class="sek" id="aufgaben">' + kopf("Aufgaben", "Wer gerade was zu tun hat", "Live aus ClickUp. Bei euch steht Überfälliges oben.")
+           + f'<div class="auf"><div class="card spalte"><h3><i class="dot d-orange"></i>Bei euch<span class="n">{len(euch)}</span></h3><ul class="zl">'
+           + ("".join(zl_euch(x) for x in euch) or '<li class="leer">Gerade nichts offen.</li>')
+           + f'</ul></div><div class="card spalte"><h3><i class="dot" style="--c:var(--ink)"></i>Bei uns<span class="n">{len(uns)}</span></h3><ul class="zl">'
+           + ("".join(zl_uns(x) for x in uns) or '<li class="leer">Gerade nichts offen.</li>') + "</ul></div></div></section>")
+
+# ---------- Lieferungen ----------
+_lc = "".join(f'<a class="card lc" href="{E(x["link"])}" target="_blank" rel="noopener"><span class="m">' + ('<span class="tag neu">neu</span>' if d(x["datum"]) >= seit else "")
+              + f'<span>{tag(d(x["datum"]))}</span><span>·</span><span>{E(x["status"])}</span></span><h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Ansehen ↗</span></a>' for x in LF)
+sek_lief = (f'<section class="sek" id="lieferungen">' + kopf("Lieferungen", "Was bei euch liegt", "Unsere Arbeitsstände zum Ansehen und Kommentieren, neueste zuerst.")
+            + f'<div class="lief">{_lc}</div></section>') if LF else ""
+
+# ---------- Informationsarchitektur: feste Links, gepflegt in kunden-stand.json unter „informationsarchitektur“ ----------
+IA = KS.get("informationsarchitektur") or {}
+_ia = "".join(f'<a class="card lc" href="{E(x["link"])}" target="_blank" rel="noopener"><span class="m"><span>{E(x["art"])}</span><span>·</span><span>{E(x["stand"])}</span></span>'
+              f'<h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Öffnen ↗</span></a>' for x in IA.get("artefakte", []))
+sek_ia = (f'<section class="sek" id="ia">' + kopf("Informationsarchitektur", "Struktur, Seiten und Anfragen", E(IA.get("sub", "")))
+          + f'<div class="lief">{_ia}</div></section>') if _ia else ""
+
+# ---------- Themen ----------
+rows, tpl = "", ""
 for t in TH:
     evs = [x for x in EV if x["thema"] == t["id"]]
-    zul = "".join(f'<li><span>{E(_tag(x["datum"]))}</span><span><em class="src s-{x["typ"]}">{SRC[x["typ"]]}</em> {E(x["text"])}{_links(x)}</span></li>' for x in evs[:3])
-    xs = sorted(nx[t["id"]], key=lambda x: (_wo[x["wer"]], x["bis"] == "", x["bis"][3:5] + x["bis"][:2] if x["bis"] else ""))
-    nxt = "".join(_row_n(x) for x in xs) or '<li class="nx"><span class="tx mut2">Gerade nichts offen.</span></li>'
-    last = f'<span class="zl">zuletzt {E(_tag(evs[0]["datum"]))}</span>' if evs else ""
-    cards += (f'<div class="th"><div class="thh"><b>{E(t["titel"])}</b>{last}</div><p class="stand">{E(t["stand"])}</p>'
-              + f'<div class="lbl">Als Nächstes</div><ul class="nxl">{nxt}</ul>'
-              + (f'<details class="zud"><summary class="lbl">Zuletzt passiert <span class="zn">{min(len(evs), 3)}</span></summary><ul class="zu">{zul}</ul></details>' if zul else "") + '</div>')
-# Termine: nächste Jour fixe + gesetzte Termine
-_jf = KS["jour_fixe"]; _j0 = d(_jf["erster"])
-_kom = []
-_k = _j0
-while len(_kom) < 3:
-    if _k >= heute: _kom.append({"datum": _k.isoformat(), "wann": ("heute" if _k == heute else _k.strftime("%d.%m.")) + " · " + _jf["zeit"], "text": f'{_jf["titel"]} {(_k - _j0).days // 7 + 1}'})
-    _k += dt.timedelta(days=7)
-_kom += [x for x in KS["termine"] if not x["datum"] or d(x["datum"]) >= heute]
-_kom = sorted(_kom, key=lambda x: (x["datum"] == "", x["datum"]))
-term_html = '<div class="tm">' + "".join(f'<div class="tmi"><b>{E(x["wann"])}</b><span>{E(x["text"])}</span></div>' for x in _kom) + "</div>"
-seit = d(KS["seit"]); n_seit = sum(1 for x in EV if d(x["datum"]) >= seit)
-kpi = (f'<div class="kpi"><div class="k"><small>Bei euch offen</small><b>{n_euch}</b><span>Aufgaben und Abnahmen</span></div>'
-       f'<div class="k"><small>Bei uns in Arbeit</small><b>{n_uns}</b><span>Tickets und Zusagen</span></div>'
-       f'<div class="k"><small>Seit dem {E(seit.strftime("%d.%m."))}</small><b>{n_seit}</b><span>Termine, Mails, Tickets</span></div></div>')
-# Verlauf
-_flt = '<div class="flt" role="group" aria-label="Quelle">' + "".join(f'<button type="button" data-f="{k}" aria-pressed="{str(k == "alle").lower()}">{v}</button>' for k, v in [("alle", "Alle"), ("termin", "Termine"), ("mail", "Mails"), ("ticket", "Tickets")]) + "</div>"
-_vl = ""; _grp = None
-for x in EV:
-    g = "Seit dem letzten Termin am " + seit.strftime("%d.%m.") if d(x["datum"]) >= seit else "Davor"
-    if g != _grp: _vl += f'<li class="vg">{E(g)}</li>'; _grp = g
-    _vl += f'<li data-typ="{x["typ"]}"><span>{E(_tag(x["datum"]))}</span><span><em class="src s-{x["typ"]}">{SRC[x["typ"]]}</em> {E(x["text"])}{_links(x)} <span class="tn">· {E(TNAME.get(x["thema"], ""))}</span></span></li>'
-verlauf_html = f'<section class="sec"><h2>Verlauf</h2><p class="lsub">Alles, was passiert ist, neueste zuerst. Mails nennen wir mit Betreff, sie liegen in euren Postfächern.</p>{_flt}<ul class="seit vl">{_vl}</ul></section>'
+    xs = [x for x in euch + uns if x["thema"] == t["id"]]
+    n = {w: sum(x["wer"] == w for x in xs) for w in ("euch", "gemeinsam", "uns")}
+    wer = "".join(chip(f'{n[w]} {WER[w]}' if w != "gemeinsam" else f'{n[w]} gemeinsam', "w-" + w) for w in ("euch", "gemeinsam", "uns") if n[w])
+    rows += (f'<button type="button" class="row" data-detail="th-{t["id"]}"><b>{E(t["titel"])}</b><span class="st">{E(t["stand"])}</span>'
+             f'<span class="wer">{wer or "<span class=muted>nichts offen</span>"}</span><span class="zul">' + (f'zuletzt {tag(d(evs[0]["datum"]))}' if evs else "") + "</span></button>")
+    nx = "".join(f'<li>{wer_chip(x["wer"])}<span>{E(x["text"])}</span><span class="x2">'
+                 + " · ".join(y for y in (faellig(x), E(x.get("st") or ""), tk(x.get("url"))) if y) + "</span></li>" for x in xs)
+    zu = "".join(f'<li><span class="w">{tag(d(x["datum"]))}</span><span>{E(x["text"])}{links_ev(x)}</span></li>' for x in evs[:6])
+    tpl += (f'<template id="d-th-{t["id"]}"><div class="dk"><p class="label dl0">Thema</p><h3>{E(t["titel"])}</h3><p class="dsub">{E(t["stand"])}</p>'
+            + (f'<div class="blk2"><p class="lab">Als Nächstes</p><ul>{nx}</ul></div>' if nx else "")
+            + (f'<div class="blk2"><p class="lab">Zuletzt passiert</p><ul class="zu2">{zu}</ul></div>' if zu else "") + "</div></template>")
+sek_th = (f'<section class="sek" id="themen">' + kopf("Themen", "Wo steht was", "Je Thema der Stand und wer als Nächstes dran ist. Ein Klick zeigt Details und was zuletzt passiert ist.")
+          + f'<div class="card rows">{rows}</div>{tpl}</section>')
+
+# ---------- Ergebnisse aus dem Angebot ----------
+LP = R["leistung"]["pos"]; erows, etpl = "", ""
+for bl in R["bloecke"]:
+    erows += f'<div class="grp">{E(bl["name"])}</div>'
+    for n in bl["nr"]:
+        e = epics.get(n); p = LP.get(str(n), {}); k = e["k"] if e else "offen"
+        erows += (f'<button type="button" class="row" data-detail="erg-{n}"><span class="n">{n}</span><div><b>{E(R["ergebnis"].get(str(n), p.get("e", "")))}</b>'
+                  f'<span>{E(p.get("l", ""))}</span></div>{chip(k, STC.get(k, "s-offen"))}<span class="mehr-p">Details</span></button>')
+        hin = R.get("hinweis", {}).get(str(n), "")
+        etpl += (f'<template id="d-erg-{n}"><div class="dk"><p class="label dl0">Ergebnis {n} · {E(bl["name"])}</p><h3>{E(R["ergebnis"].get(str(n), ""))}</h3>'
+                 f'<p class="dsub">{E(p.get("s", ""))}</p><div class="blk2"><p class="lab">Umfang und wann es fertig ist</p><p>{E(R["scope"].get(str(n), ""))}</p></div>'
+                 + (f'<div class="blk2"><p class="lab">Gemeinsam klären</p><p>{E(p["k"])}</p></div>' if p.get("k") else "")
+                 + f'<div class="blk2"><p class="lab">Stand</p><p>{chip(k, STC.get(k, "s-offen"))}' + (f' {E(hin)}' if hin else "") + "</p></div></div></template>")
+sek_erg = (f'<section class="sek" id="ergebnisse">' + kopf("Angebot", "Neun Ergebnisse bis zur Freigabe des Prototyps", "So haben wir das Angebot in unserer Planung abgebildet. Ein Klick zeigt Umfang, offene Punkte und Stand.")
+           + f'<div class="card rows erg">{erows}</div>{etpl}</section>')
+
+# ---------- Verlauf ----------
+def vl_li(x):
+    return (f'<li data-typ="{x["typ"]}"><span class="w">{tag(d(x["datum"]))}</span><span class="q">{SRC.get(x["typ"], "")}</span>'
+            f'<span>{E(x["text"])}{links_ev(x)} <span class="th">· {E(TNAME.get(x["thema"], ""))}</span></span></li>')
+_flt = '<div class="flt" role="group" aria-label="Quelle">' + "".join(
+    f'<button type="button" data-f="{k}" aria-pressed="{str(k == "alle").lower()}">{v}</button>' for k, v in [("alle", "Alle"), ("termin", "Termine"), ("mail", "Mails"), ("ticket", "Tickets"), ("lieferung", "Lieferungen")]) + "</div>"
+_alt = [x for x in EV if d(x["datum"]) < seit]
+sek_vl = (f'<section class="sek" id="verlauf">' + kopf("Verlauf", "Was passiert ist", "Termine, Mails, Tickets und Lieferungen, neueste zuerst. Mails nennen wir mit Betreff, sie liegen in euren Postfächern.")
+          + _flt + f'<div class="card" style="margin-top:14px"><p class="label" style="padding:16px 24px 4px">Seit dem letzten Jour fixe am {tag(seit)}</p><ul class="vl">'
+          + ("".join(vl_li(x) for x in _seit_ev) or '<li><span></span><span></span><span class="muted">Noch nichts Neues.</span></li>') + "</ul></div>"
+          + (f'<details class="card mehr vl-alt"><summary>Davor <span class="muted">{len(_alt)} Einträge</span></summary><ul class="vl">{"".join(vl_li(x) for x in _alt)}</ul></details>' if _alt else "")
+          + "</section>")
+
+# ---------- Seite ----------
+SEK = [("jourfixe", "Jour fixe", sek_jf), ("weg", "Weg zur Übergabe", sek_weg), ("entscheidungen", "Entscheidungen", sek_ent), ("aufgaben", "Aufgaben", sek_auf),
+       ("ia", "Informationsarchitektur", sek_ia), ("lieferungen", "Lieferungen", sek_lief), ("themen", "Themen", sek_th), ("ergebnisse", "Ergebnisse", sek_erg), ("verlauf", "Verlauf", sek_vl)]
+SEK = [s for s in SEK if s[2]]
+snav = '<nav class="snav" aria-label="Abschnitte"><div class="wrap"><ul>' + "".join(f'<li><a href="#{i}">{E(n)}</a></li>' for i, n, _ in SEK) + "</ul></div></nav>"
 _lg = {}
-for x in (KS or {}).get("links", []): _lg.setdefault(x["gruppe"], []).append(x)
-links_html = "".join(f'<section class="sec"><h2>{E(g)}</h2><ul class="lk">' + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])} ↗</a></li>' for x in xs) + "</ul></section>" for g, xs in _lg.items())
-_kag = (KS or {}).get("agenda")
-kag_html = ""
-if _kag and d(_kag["datum"]) >= heute:
-    _wann = "heute" if d(_kag["datum"]) == heute else _tag(_kag["datum"])
-    _pk = "".join(f'<li><span>{i}</span><span><b>{E(p["t"])}</b><div class="hint">{E(p["h"])}</div>'
-                  + (('<div class="hint">' + " · ".join(f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])} ↗</a>' for l in p["links"]) + '</div>') if p.get("links") else "")
-                  + '</span></li>' for i, p in enumerate(_kag["punkte"], 1))
-    _al = _kag.get("link")
-    kag_html = (f'<section class="sec"><h2>{E(_kag["titel"])} · {E(_wann)}</h2><p class="lsub">{E(_kag["sub"])}'
-                + (f' <a href="{E(_al["link"])}" target="_blank" rel="noopener">{E(_al["titel"])} ↗</a>' if _al else "")
-                + f'</p><div class="ag"><ul>{_pk}</ul></div></section>')
-komp_html = (kpi + kag_html + f'<section class="sec"><h2>Nächste Termine</h2>{term_html}</section>'
-    f'<section class="sec"><h2>Wo steht was</h2><p class="lsub">Je Thema der Stand, was zuletzt passiert ist und wer als Nächstes dran ist.</p><div class="ths">{cards}</div></section>')
-angebot_html = (f'<section class="sec"><h2>{E(_w["titel"])}</h2><p class="lsub">{E(_w["sub"])}</p><div class="flow">{flow}</div></section>'
-    f'<section class="sec"><h2>Gemeinsam zu klären</h2><p class="lsub">Umfang der Ergebnisse, den wir mit euch festziehen.</p><div class="fq">{fr}</div></section>'
-    f'<section class="sec"><h2>Termine und Lieferungen laut Angebot</h2><p class="lsub">Zum Abgleich mit euren Terminwünschen.</p><div class="mt">{mt}</div></section>'
-    f'<section class="sec"><h2>Die neun Ergebnisse aus dem Angebot</h2><p class="lsub">So haben wir das Angebot in unserer Planung abgebildet.</p><div class="ep">{ep}</div></section>')
-page = f'''<title>Projektstand synava medavis</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<style>
-/* Layout: Zeitstrahl als Kopf, dann zwei kurze Listen, dann Ergebnisse je Phase, Scope aufklappbar */
-:root{{--bg:#f7f6f2;--fg:#1c1b18;--fg2:#5c5a52;--mut:#8a887f;--line:#e2dfd6;--card:#ffffff;--acc:#0f5c8c;--now:#c2410c;
---ph-plan:#e6e3da;--ph-aktiv:#cfe0ee;--ph-fertig:#d6ead9;--ph-fg:#2b2a26;
---of-bg:#ecebe6;--of-fg:#6b6961;--ar-bg:#e3eef7;--ar-fg:#0f4f7a;--wa-bg:#fbeedc;--wa-fg:#8a5410;--ab-bg:#ece6f7;--ab-fg:#4f3a8a;--fe-bg:#e2f1e4;--fe-fg:#1f6b33;
---font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#161614;--fg:#ecebe6;--fg2:#b9b7ae;--mut:#85837a;--line:#2b2b28;--card:#1f1f1c;--acc:#7fb6dc;--now:#f59e6b;
---ph-plan:#2a2a27;--ph-aktiv:#1e3a52;--ph-fertig:#1f3b25;--ph-fg:#ecebe6;
---of-bg:#2a2a27;--of-fg:#a19f96;--ar-bg:#1b3246;--ar-fg:#9cc7e8;--wa-bg:#3d2c14;--wa-fg:#f0b865;--ab-bg:#2d2544;--ab-fg:#bfaeea;--fe-bg:#1b3421;--fe-fg:#8fd29e;color-scheme:dark}}}}
-:root[data-theme="dark"]{{--bg:#161614;--fg:#ecebe6;--fg2:#b9b7ae;--mut:#85837a;--line:#2b2b28;--card:#1f1f1c;--acc:#7fb6dc;--now:#f59e6b;
---ph-plan:#2a2a27;--ph-aktiv:#1e3a52;--ph-fertig:#1f3b25;--ph-fg:#ecebe6;
---of-bg:#2a2a27;--of-fg:#a19f96;--ar-bg:#1b3246;--ar-fg:#9cc7e8;--wa-bg:#3d2c14;--wa-fg:#f0b865;--ab-bg:#2d2544;--ab-fg:#bfaeea;--fe-bg:#1b3421;--fe-fg:#8fd29e;color-scheme:dark}}
-body{{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding-block:32px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
-main{{max-width:900px;margin:0 auto}}
-h1{{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}}
-.sub{{color:var(--mut);font-size:13px;margin:0 0 20px}}
-.kpi{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 26px}}
-.k{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}}
-.k small{{display:block;color:var(--mut);font-size:12px;letter-spacing:.02em;text-transform:uppercase}}
-.k b{{display:block;font-size:22px;font-weight:600;margin:2px 0}}.k span{{color:var(--fg2);font-size:13px}}
-h2{{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin:24px 0 6px}}
-.tl{{position:relative;height:250px;margin:8px 0 10px;overflow:hidden}}
-.mon{{position:absolute;left:0;right:0;top:0;height:18px;border-bottom:1px solid var(--line);font-size:11px;color:var(--mut)}}
-.mon span{{position:absolute;top:0;padding-left:4px;border-left:1px solid var(--line);height:18px}}
-.ph{{position:absolute;top:28px;height:26px;border-radius:6px;background:var(--ph-plan);color:var(--ph-fg);font-size:12px;line-height:26px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.ph-aktiv{{background:var(--ph-aktiv)}}.ph-fertig{{background:var(--ph-fertig)}}
-.ph:nth-child(n+4){{top:60px}}.ph:nth-child(n+5){{top:92px}}.ph:nth-child(n+6){{top:124px}}.ph:nth-child(n+7){{top:60px}}
-.ms{{position:absolute;top:156px;transform:translateX(-50%);text-align:center;font-size:11px;color:var(--fg2);width:110px;line-height:1.25}}
-.ms i{{display:block;width:10px;height:10px;margin:0 auto 4px;background:var(--acc);transform:rotate(45deg);border-radius:2px}}
-.ms-done i{{background:var(--fe-fg)}}.ms-alt{{top:200px}}.ms-alt i{{margin-bottom:4px}}.ms b{{font-weight:500;color:var(--mut)}}
-.now{{position:absolute;top:18px;bottom:96px;border-left:2px dashed var(--now)}}
-.now span{{position:absolute;top:-2px;left:4px;font-size:11px;color:var(--now);font-weight:500}}
-.r{{display:grid;grid-template-columns:minmax(0,1fr) 150px 56px;gap:12px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}}
-.r2{{grid-template-columns:minmax(0,1fr) 150px}}
-.t{{min-width:0;font-size:14px}}.nr{{color:var(--mut);margin-right:8px;font-variant-numeric:tabular-nums}}
-.hint{{color:var(--mut);font-size:12px;margin-top:2px}}
-.c{{display:inline-block;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;white-space:nowrap;justify-self:start}}
-.c-offen{{background:var(--of-bg);color:var(--of-fg)}}.c-arbeit{{background:var(--ar-bg);color:var(--ar-fg)}}.c-wartet{{background:var(--wa-bg);color:var(--wa-fg)}}.c-abnahme{{background:var(--ab-bg);color:var(--ab-fg)}}.c-fertig{{background:var(--fe-bg);color:var(--fe-fg)}}
-.d{{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2);font-size:14px}}
-ul{{list-style:none;margin:0;padding:0}}li{{display:flex;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}}
-li span:first-child{{color:var(--mut);min-width:96px;font-size:13px;flex:none}}
-.muted{{color:var(--mut)}}
-details{{margin-top:18px;border-top:1px solid var(--line)}}summary{{cursor:pointer;padding:12px 0;font-size:14px;font-weight:500;color:var(--acc)}}
-.foot{{color:var(--mut);font-size:12px;margin-top:28px}}
-.flow{{display:flex;align-items:stretch;gap:0;margin-top:10px}}.flow .st{{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}}.flow .st b{{display:block;font-size:15px;font-weight:600}}.flow .st span{{color:var(--fg2);font-size:13px}}.flow .st em{{display:inline-block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;color:var(--mut)}}
-.flow .ar{{flex:none;width:28px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:18px}}
-.flow .st.f-done{{opacity:.75}}.flow .st.f-done em{{color:var(--fe-fg)}}.flow .st.f-now{{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}}.flow .st.f-now em{{color:var(--acc)}}.flow .st.f-goal{{background:var(--ar-bg)}}.flow .st.f-goal em{{color:var(--ar-fg)}}
-@media (max-width:700px){{.flow{{flex-direction:column}}.flow .ar{{width:auto;height:22px;transform:rotate(90deg)}}}}
-.sec{{margin-top:28px}}.sec h2{{font-size:13px;margin:0 0 4px}}.sec .lsub{{margin-bottom:10px}}
-.fq{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}}.fq div{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}}.fq b{{display:block;font-size:15px;font-weight:600;margin-bottom:6px}}.fq ul li{{border:0;padding:4px 0;font-size:14px;color:var(--fg2)}}.fq ul li{{align-items:flex-start;gap:10px}}.fq ul li:before{{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:8px}}
-.mt{{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}}.mt .row{{display:grid;grid-template-columns:1.1fr .8fr 1.8fr 1.2fr;gap:14px;padding:11px 16px;border-top:1px solid var(--line);font-size:14px}}.mt .row:first-child{{border-top:0;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}}.mt .row b{{font-weight:600}}.mt .w{{color:var(--acc)}}
-.ep{{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}}.ep .row{{display:grid;grid-template-columns:28px minmax(0,1fr) 140px;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}}.ep .row:first-child{{border-top:0}}.ep .gh{{background:var(--bg);font-size:12px;font-weight:600;color:var(--acc);padding:8px 16px}}.ep .n{{color:var(--mut);font-variant-numeric:tabular-nums}}.ep .t b{{display:block;font-size:15px;font-weight:600}}.ep .t span{{color:var(--mut);font-size:13px}}
-@media (max-width:700px){{.mt .row{{grid-template-columns:1fr}}.mt .row:first-child{{display:none}}.ep .row{{grid-template-columns:24px 1fr}}.ep .row .c{{grid-column:2}}}}
-.li3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}}.li3 div{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}}.li3 b{{display:block;font-size:15px;font-weight:600;margin-bottom:4px}}.li3 span{{color:var(--fg2);font-size:14px}}
-.tabs{{display:flex;gap:6px;margin:4px 0 4px}}.tabs button{{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}}.tabs button[aria-selected="true"]{{background:var(--acc);border-color:var(--acc);color:var(--bg)}}
-.offen{{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}}.orow{{display:grid;grid-template-columns:84px minmax(0,1fr) 64px 70px;gap:12px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:14px}}.orow:first-child{{border-top:0}}.oh{{font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}}.orow a{{color:var(--acc);font-size:13px;white-space:nowrap}}
-.o3{{grid-template-columns:minmax(0,1fr) 64px 70px}}
-.straenge{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}}.strang{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}}.strang .sh{{display:flex;gap:8px;align-items:baseline}}.strang .sh .n{{color:var(--mut);font-variant-numeric:tabular-nums}}.strang .sh b{{font-weight:600}}.strang .neu2{{margin:0;font-size:13px;color:var(--fg2)}}.strang ul li{{justify-content:space-between;align-items:center;font-size:14px;padding:5px 0}}.strang ul li:last-child{{border-bottom:0}}.strang ul li a{{color:var(--acc)}}.strang ul li span:first-child{{min-width:0}}
-.who{{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;justify-self:start}}.w-syn{{background:var(--wa-bg);color:var(--wa-fg)}}.w-360{{background:var(--ar-bg);color:var(--ar-fg)}}
-.seit .mail{{color:var(--mut);font-size:13px}}.ep .t b a{{color:inherit;text-decoration:none}}.ep .t b a:hover{{color:var(--acc);text-decoration:underline}}
-.lk{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 16px}}.lk li:last-child{{border-bottom:0}}.lk a{{color:var(--acc)}}
-@media (max-width:640px){{.orow{{grid-template-columns:76px minmax(0,1fr)}}.orow .d,.orow a{{grid-column:2}}.oh{{display:none}}}}
-.seit{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px}}.seit li:last-child{{border-bottom:0}}.seit li span:first-child{{min-width:52px}}.seit a{{color:var(--acc);white-space:nowrap}}
-.ep .t em.neu{{display:block;font-style:normal;font-size:13px;color:var(--acc);margin-top:2px}}
-.lsub{{color:var(--fg2);font-size:14px;margin:0 0 4px}}.bl{{font-size:13px;font-weight:600;color:var(--acc);margin:18px 0 8px}}
-.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}}
-.cd{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}}
-.cd .top{{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}}.cd h3{{margin:0;font-size:16px;font-weight:600}}.cd h3 i{{font-style:normal;color:var(--mut);margin-right:8px;font-variant-numeric:tabular-nums}}
-.cd .lst{{color:var(--mut);font-size:13px}}.cd .sk{{font-size:14px;color:var(--fg2)}}.cd .kl{{font-size:14px;border-left:3px solid var(--acc);padding:2px 0 2px 10px}}.cd .kl small{{display:block;color:var(--acc);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}}
-.cd .meta{{display:flex;gap:8px;align-items:center;flex:none}}.cd .meta .d{{font-size:13px}}
-.ag{{border:1px solid var(--line);border-radius:10px;padding:2px 16px;margin-top:8px}}.ag li:last-child{{border-bottom:0}}.ag li span:first-child{{min-width:20px;font-weight:600;color:var(--acc)}}.ag b{{font-weight:600}}
-@media (max-width:640px){{.r{{grid-template-columns:1fr auto}}.d{{grid-column:1/-1;text-align:left}}.ms{{width:80px}}.tl{{height:290px}}.ms-alt{{top:220px}}}}
-.ths{{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}}.th{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}}
-.thh{{display:flex;justify-content:space-between;gap:10px;align-items:baseline}}.thh b{{font-size:16px;font-weight:600}}.zl{{color:var(--mut);font-size:12px;white-space:nowrap}}
-.th .stand{{margin:0;font-size:14px;color:var(--fg2)}}.lbl{{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-top:6px}}
-.zud{{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}}.zud summary{{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;user-select:none}}.zud summary::-webkit-details-marker{{display:none}}
-.zud summary::before{{content:"▸";font-size:11px;transition:transform .15s}}.zud[open] summary::before{{transform:rotate(90deg)}}.zud summary:hover{{color:var(--fg2)}}.zn{{font-weight:500;letter-spacing:0;opacity:.8}}
-.th ul li{{padding:5px 0;font-size:13px}}.th ul li:last-child{{border-bottom:0}}.th .zu li span:first-child{{min-width:42px}}.th a{{color:var(--acc);white-space:nowrap}}
-.nx .who{{min-width:0!important;text-align:center}}.nx{{display:grid!important;grid-template-columns:84px minmax(0,1fr) auto auto;gap:10px!important;align-items:center}}.nx .tx{{min-width:0;color:var(--fg)!important;font-size:13px!important}}.nx .d{{font-size:12px;white-space:nowrap}}
-.w-gem{{background:var(--ab-bg);color:var(--ab-fg)}}.mut2{{color:var(--mut);font-size:12px}}
-.src{{display:inline-block;font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--fg2);margin-right:4px}}.s-termin{{border-color:var(--ab-fg);color:var(--ab-fg)}}.s-mail{{border-color:var(--wa-fg);color:var(--wa-fg)}}.s-ticket{{border-color:var(--ar-fg);color:var(--ar-fg)}}
-.tm{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}}.tmi{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}}.tmi b{{display:block;font-size:14px;font-weight:600}}.tmi span{{color:var(--fg2);font-size:13px}}
-.flt{{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}}.flt button{{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}}.flt button[aria-pressed="true"]{{border-color:var(--acc);color:var(--acc)}}
-.vl .vg{{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);padding-top:14px}}.vl .tn{{color:var(--mut);font-size:12px}}
-@media (max-width:640px){{.ths{{grid-template-columns:1fr}}.nx{{grid-template-columns:64px minmax(0,1fr)}}.nx .d,.nx a,.nx .mut2{{grid-column:2}}}}
-</style>
-<main>
-<h1>{E(R["titel"])}</h1>
-<p class="sub">{E(R["untertitel"])} · Stand {stand}</p>
-<p class="lsub" style="margin-top:-12px">{E(R["kompakt"]["hinweis"])}</p>
-<nav class="tabs" role="tablist"><button type="button" role="tab" data-tab="stand" aria-selected="true">Überblick</button><button type="button" role="tab" data-tab="verlauf" aria-selected="false">Verlauf</button><button type="button" role="tab" data-tab="angebot" aria-selected="false">Angebot</button><button type="button" role="tab" data-tab="links" aria-selected="false">Links</button></nav>
-<div data-panel="stand">{komp_html}</div>
-<div data-panel="verlauf" hidden>{verlauf_html}</div>
-<div data-panel="angebot" hidden>{angebot_html}</div>
-<div data-panel="links" hidden>{links_html}</div>
-<p class="foot">Ansprechpartner: Kevin Owusu, 360VIER.</p>
-</main>
-<script>
-(function(){{var b=document.querySelectorAll('[data-tab]'),p=document.querySelectorAll('[data-panel]');
-function zeig(k){{b.forEach(function(x){{x.setAttribute('aria-selected',String(x.dataset.tab===k))}});p.forEach(function(x){{x.hidden=x.dataset.panel!==k}})}}
-b.forEach(function(x){{x.addEventListener('click',function(){{zeig(x.dataset.tab);try{{history.replaceState(null,'','#'+x.dataset.tab)}}catch(e){{}}}})}});
-var h=location.hash.slice(1);if(['verlauf','angebot','links'].indexOf(h)>-1)zeig(h);
-document.querySelectorAll('[data-f]').forEach(function(f){{f.addEventListener('click',function(){{var k=f.dataset.f;document.querySelectorAll('[data-f]').forEach(function(y){{y.setAttribute('aria-pressed',String(y===f))}});document.querySelectorAll('.vl li[data-typ]').forEach(function(li){{li.hidden=k!=='alle'&&li.dataset.typ!==k}})}})}});}})();
-</script>'''
-_txt = _re.sub(r"<[^>]+>", " ", page.split("<main>", 1)[1])
+for x in KS.get("links", []): _lg.setdefault(x["gruppe"], []).append(x)
+fuss = ('<footer class="fuss"><div class="wrap"><p class="label">Links und Ablage</p><div class="lks">'
+        + "".join(f'<div><h3>{E(g)}</h3><ul>' + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])} ↗</a></li>' for x in xs) + "</ul></div>" for g, xs in _lg.items())
+        + f'</div><div class="fz"><span>Ansprechpartner: Kevin Owusu, 360VIER. {E(P["hinweis"])}</span><img class="logo" src="{_logo}" alt="360VIER"></div></div></footer>')
+css = (VOR / "stil.css").read_text(); js = (VOR / "seite.js").read_text()
+page = ('<title>Projektstand synava medavis</title>\n'
+        '<meta name="claude:search" content="Projektübersicht zum Website-Relaunch von medavis.de für den gemeinsamen Jour fixe: Phase und Zeitplan, '
+        'Agenda, offene Entscheidungen, Aufgaben, Arbeitsstände der Informationsarchitektur und Verlauf. Dunkler Einstieg, danach helle Karten, '
+        'die sich für Details aufklappen lassen. Auch Projektdashboard oder Statusseite.">\n<meta name="claude:viewport-fit-sides" content="cover">\n'
+        '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">\n'
+        f'<style>\n{css}</style>\n<main>\n{hero}\n{snav}\n<div class="wrap">{"".join(s for _, _, s in SEK)}</div>\n</main>\n{fuss}\n'
+        '<aside id="detail" hidden aria-live="polite"><button type="button" class="x" aria-label="Details schließen">×</button><div id="detailBody"></div></aside>\n'
+        f'<script>\n{js}</script>')
+
+# ---------- Schutzprüfung ----------
+_txt = re.sub(r"<[^>]+>", " ", page.split("<main>", 1)[1])
 # Vornamen von Personen stehen nur als SHA-256-Prüfsumme (klein geschrieben) in regeln.json, weil das Repo öffentlich ist.
-import hashlib as _hl
 _schutz = set(R.get("schutz_hashes", []))
-_verboten = sorted({w for w in _re.findall(r"\w+", _txt) if _hl.sha256(w.lower().encode()).hexdigest() in _schutz})
-_verboten += [m for m in _re.findall(r"\d+(?:,\d+)?\s*(?:h\b|Std|Stunden|€|EUR|Euro|%|Prozent|PT\b)", _txt)]
+_verboten = sorted({w for w in re.findall(r"\w+", _txt) if hashlib.sha256(w.lower().encode()).hexdigest() in _schutz})
+_verboten += [m for m in re.findall(r"\d+(?:,\d+)?\s*(?:h\b|Std|Stunden|€|EUR|Euro|%|Prozent|PT\b)", _txt)]
 if _verboten:
     raise SystemExit("SCHUTZ: nicht geschrieben, Kundenseite enthält " + ", ".join(sorted(set(_verboten))))
-(HERE / "kundensicht.html").write_text(page)  # Artefakt-Fassung (ohne Dokumentgerüst)
 _kopf = ('<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" '
-         'content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">\n')
-(HERE / "index.html").write_text(_kopf + page[page.index("<title>"):] + "\n</html>\n")  # öffentliche Seite (GitHub Pages)
-print(f"ok: {len(epics)} Epics, {n_aktiv} aktiv, {len(dl)} bestätigte Entscheidungen, Stand {stand}")
+         'content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">\n')
+_voll = _kopf + page[page.index("<title>"):].replace("\n<main>", "\n</head><body>\n<main>", 1) + "\n</body></html>\n"
+if VORSCHAU:
+    (HERE / "vorschau.html").write_text(_voll)
+    (HERE / "vorschau-artefakt.html").write_text(page)  # gleiche Seite ohne Dokumentgerüst, zum Teilen als privates Artefakt
+    print(f"ok (Vorschau): vorschau.html, Stand {stand}, nächster Jour fixe {tag(naechster)}, {len(offen)} offen, {len(freigabe)} zur Freigabe, {len(euch)} bei euch")
+    sys.exit(0)
+(HERE / "kundensicht.html").write_text(page)  # Artefakt-Fassung (ohne Dokumentgerüst)
+(HERE / "index.html").write_text(_voll)  # öffentliche Seite (GitHub Pages)
+print(f"ok: {len(epics)} Ergebnisse, Stand {stand}, nächster Jour fixe {tag(naechster)}, {len(offen)} offen, {len(freigabe)} zur Freigabe, {len(euch)} bei euch")

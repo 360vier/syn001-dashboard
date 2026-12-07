@@ -233,15 +233,15 @@
   }
  ],
  "scope": {
-  "1": "Ideation Circle und Analyse der neun Auftritte. Fertig, wenn Zielbild und Bestandsliste vorliegen und von Ihnen bestätigt sind.",
+  "1": "Ideation Circle und Analyse der neun Auftritte. Fertig, wenn Zielbild und Bestandsliste vorliegen und von euch bestätigt sind.",
   "2": "Architektur, Sicherheit, Datenschutz, Consent, Plugin-Regeln. Fertig, wenn die technische Blaupause mit Architekturentscheidung vorliegt.",
   "3": "Fünf Rollen, Login und Single Sign-on, Sprachen und URL-Struktur, Medien. Fertig, wenn das Rollen- und Sprachkonzept bestätigt ist.",
-  "4": "Sichtung der rund 400 Backend-Seiten nach festen Kriterien. Fertig, wenn jede Seite eine Entscheidung hat und Sie die Liste gesichtet haben.",
+  "4": "Sichtung der rund 400 Backend-Seiten nach festen Kriterien. Fertig, wenn jede Seite eine Entscheidung hat und ihr die Liste gesichtet haben.",
   "5": "Einstiege, Seitentypen, Taxonomien, Schweiz. Fertig, wenn die Sitemap als Mind-Map inklusive SEO-Gegencheck bestätigt ist.",
   "6": "Wireframes je Seitentyp, SEO- und GEO-Konzept. Fertig, wenn das Paket je Seitentyp bestätigt ist.",
   "7": "Mood Design auf Basis des medavis-CI, Design-Tokens. Fertig mit der schriftlichen Freigabe der Geschäftsführung.",
-  "8": "Screendesign aller Seitentypen und klickbarer Prototyp, barrierefrei. Fertig mit Ihrer Freigabe in KW 3 und Übergabe an die Umsetzung.",
-  "9": "Repository, Pipelines, Staging-Umgebung medavis. Fertig, wenn Staging erreichbar ist und Sie den Zugang haben."
+  "8": "Screendesign aller Seitentypen und klickbarer Prototyp, barrierefrei. Fertig mit eurer Freigabe in KW 3 und Übergabe an die Umsetzung.",
+  "9": "Repository, Pipelines, Staging-Umgebung medavis. Fertig, wenn Staging erreichbar ist und ihr den Zugang haben."
  },
  "agenda": {
   "datum": "2026-11-18",
@@ -336,7 +336,7 @@
     "e": "Technische Blaupause",
     "l": "Architektur, Sicherheit, Datenschutz, Consent, Plugin-Regeln",
     "s": "Verbundene Einzelseiten statt Multisite: gemeinsame Codebasis, ein Login, jeder Auftritt einzeln steuerbar.",
-    "k": "Welche Tiefe braucht die Blaupause für die Freigabe durch Ihre Geschäftsführung?"
+    "k": "Welche Tiefe braucht die Blaupause für die Freigabe durch eure Geschäftsführung?"
    },
    "3": {
     "e": "Rollen- und Sprachkonzept",
@@ -347,7 +347,7 @@
    "4": {
     "e": "Konsolidierungsliste",
     "l": "Bestandssichtung der rund 400 Backend-Seiten nach festen Kriterien",
-    "s": "Weniger Seiten, bessere Führung. Wir liefern die Kriterien, Ihr Team sichtet den Bestand.",
+    "s": "Weniger Seiten, bessere Führung. Wir liefern die Kriterien, euer Team sichtet den Bestand.",
     "k": "Was umfassen die 400 Backend-Seiten, und wer sichtet bei euch?"
    },
    "5": {
@@ -360,7 +360,7 @@
     "e": "Concept Cards je Seitentyp",
     "l": "Seitentypen mit Wireframes, SEO- und GEO-Konzept",
     "s": "SEO und GEO sind Teil von Struktur und Content: Auszeichnung, Themenarchitektur, Weiterleitungen.",
-    "k": "Wie tief soll das SEO- und GEO-Konzept gehen, und wer ist bei Ihnen dafür zuständig?"
+    "k": "Wie tief soll das SEO- und GEO-Konzept gehen, und wer ist bei euch dafür zuständig?"
    },
    "7": {
     "e": "Freigegebenes Mood Design",
@@ -378,7 +378,7 @@
     "e": "Staging bereit",
     "l": "Repository, Pipelines und Staging-Umgebung medavis",
     "s": "Je Auftritt Staging und Produktiv, jede Änderung geht über Staging live.",
-    "k": "Wer bei Ihnen bekommt Zugang zum Staging?"
+    "k": "Wer bei euch bekommt Zugang zum Staging?"
    }
   }
  },
