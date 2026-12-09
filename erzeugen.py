@@ -188,14 +188,14 @@ STC = {"offen": "s-offen", "in Arbeit": "s-arbeit", "blockiert": "s-wartet", "in
 SRC = {"termin": "Termin", "mail": "Mail", "ticket": "Ticket", "lieferung": "Lieferung"}
 def chip(text, cls): return f'<span class="chip {cls}">{E(text)}</span>'
 def wer_chip(w): return chip(WER[w], "w-" + w)
-def tk(url, txt="Ticket"): return f'<a href="{E(url)}" target="_blank" rel="noopener">{E(txt)} ↗</a>' if url else ""
+def tk(url, txt="Ticket"): return f'<a href="{E(url)}" target="_blank" rel="noopener">{E(txt)}</a>' if url else ""
 def faellig(x):
     if not x.get("bis"): return ""
     return f'<span class="ueber">überfällig seit {tag(x["bis"])}</span>' if _ueber(x) else f'<span>bis {tag(x["bis"])}</span>'
 def links_ev(x):
     o = ""
-    if x.get("link"): o += f' <a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x.get("link_text") or "ansehen")} ↗</a>'
-    if x.get("ticket"): o += f' <a href="https://app.clickup.com/t/{E(x["ticket"])}" target="_blank" rel="noopener">Ticket ↗</a>'
+    if x.get("link"): o += f' <a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x.get("link_text") or "ansehen")}</a>'
+    if x.get("ticket"): o += f' <a href="https://app.clickup.com/t/{E(x["ticket"])}" target="_blank" rel="noopener">Ticket</a>'
     if x.get("mail"): o += f' <span class="mail">· {E(x["mail"])}</span>'
     return o
 def kopf(label, titel, intro=""):
@@ -249,7 +249,7 @@ if _neu:
           [f'<a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])}</a> <span class="f">· {E(x["status"])}</span>' for x in _neu],
           "ia", ZIEL["ia"])
 for x in (KAG or {}).get("punkte", []):
-    ag_li(x["t"], E(x.get("h", "")), [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])} ↗</a>' for l in x.get("links", [])],
+    ag_li(x["t"], E(x.get("h", "")), [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])}</a>' for l in x.get("links", [])],
           x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer")
 for x in SCHWER.get(naechster.isoformat(), []):
     ag_li(x["t"], E(x.get("h", "")), (), x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer", '<span class="tag jf">Schwerpunkt</span>')
@@ -284,10 +284,14 @@ for x in KS["termine"]:
     if x["datum"] and d(x["datum"]) >= heute:
         _tl.append((d(x["datum"]), f'<li><span class="w">{E(x["wann"])}</span><span>{E(x["text"])}' + (f'<br>{wer_chip(x["wer"])}' if x.get("wer") == "euch" else "") + "</span></li>"))
 _tl = "".join(t for _, t in sorted(_tl, key=lambda y: y[0])[:8])
+# Arbeitsergebnisse: Prototyp (kunden-stand.json → "arbeitsergebnisse") plus die Artefakte der Informationsarchitektur
+_ae = KS.get("arbeitsergebnisse", []) + (KS.get("informationsarchitektur") or {}).get("artefakte", [])
+_ae_box = (f'<div class="card box ae"><h3>Arbeitsergebnisse</h3><ul class="ael">'
+           + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])}</a></li>' for x in _ae) + "</ul></div>") if _ae else ""
 sek_jf = (f'<section class="sek" id="jourfixe">' + kopf(f"Nächster Jour fixe · Nr. {jf_nr[naechster]}", f'{WTL[naechster.weekday()]}, {tag(naechster)}, {E(JF["zeit"])} Uhr',
-          (E(KAG["sub"]) + (f' <a href="{E(KAG["link"]["link"])}" target="_blank" rel="noopener">{E(KAG["link"]["titel"])} ↗</a>' if KAG.get("link") else "")) if KAG else
+          (E(KAG["sub"]) + (f' <a href="{E(KAG["link"]["link"])}" target="_blank" rel="noopener">{E(KAG["link"]["titel"])}</a>' if KAG.get("link") else "")) if KAG else
           "Die Agenda ergibt sich aus Phase und Stand: feste Punkte in jedem Termin, dazu der Schwerpunkt dieser Woche. Jeder Punkt führt zu den Details weiter unten.")
-          + f'<div class="jfl"><ol class="ag">{"".join(ag)}</ol><div class="seite"><div class="card box"><h3>Termine</h3><ul class="tl">{_tl}</ul></div></div></div></section>')
+          + f'<div class="jfl"><ol class="ag">{"".join(ag)}</ol><div class="seite">{_ae_box}<div class="card box"><h3>Termine</h3><ul class="tl">{_tl}</ul></div></div></div></section>')
 
 # ---------- Weg zur Übergabe ----------
 sek_weg = ""
@@ -357,14 +361,14 @@ sek_auf = (f'<section class="sek" id="aufgaben">' + kopf("", "Aufgaben", "Live a
 
 # ---------- Lieferungen ----------
 _lc = "".join(f'<a class="card lc" href="{E(x["link"])}" target="_blank" rel="noopener"><span class="m">' + ('<span class="tag neu">neu</span>' if d(x["datum"]) >= seit else "")
-              + f'<span>{tag(d(x["datum"]))}</span><span>·</span><span>{E(x["status"])}</span></span><h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Ansehen ↗</span></a>' for x in LF)
+              + f'<span>{tag(d(x["datum"]))}</span><span>·</span><span>{E(x["status"])}</span></span><h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Ansehen</span></a>' for x in LF)
 sek_lief = (f'<section class="sek" id="lieferungen">' + kopf("Lieferungen", "Was bei euch liegt", "Unsere Arbeitsstände zum Ansehen und Kommentieren, neueste zuerst.")
             + f'<div class="lief">{_lc}</div></section>') if LF else ""
 
 # ---------- Informationsarchitektur: feste Links, gepflegt in kunden-stand.json unter „informationsarchitektur“ ----------
 IA = KS.get("informationsarchitektur") or {}
 _ia = "".join(f'<a class="card lc" href="{E(x["link"])}" target="_blank" rel="noopener"><span class="m"><span>{E(x["art"])}</span><span>·</span><span>{E(x["stand"])}</span></span>'
-              f'<h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Öffnen ↗</span></a>' for x in IA.get("artefakte", []))
+              f'<h3>{E(x["titel"])}</h3><p>{E(x["text"])}</p><span class="go">Öffnen</span></a>' for x in IA.get("artefakte", []))
 sek_ia = (f'<section class="sek" id="ia">' + kopf("", "Informationsarchitektur", E(IA.get("sub", "")))
           + f'<div class="lief">{_ia}</div></section>') if _ia else ""
 
@@ -423,7 +427,7 @@ snav = '<nav class="snav" aria-label="Abschnitte"><div class="wrap"><ul>' + "".j
 _lg = {}
 for x in KS.get("links", []): _lg.setdefault(x["gruppe"], []).append(x)
 fuss = ('<footer class="fuss"><div class="wrap"><p class="label">Links und Ablage</p><div class="lks">'
-        + "".join(f'<div><h3>{E(g)}</h3><ul>' + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])} ↗</a></li>' for x in xs) + "</ul></div>" for g, xs in _lg.items())
+        + "".join(f'<div><h3>{E(g)}</h3><ul>' + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])}</a></li>' for x in xs) + "</ul></div>" for g, xs in _lg.items())
         + f'</div><div class="fz"><span>Ansprechpartner: Kevin Owusu, 360VIER. {E(P["hinweis"])}</span><img class="logo" src="{_logo}" alt="360VIER"></div></div></footer>')
 css = (VOR / "stil.css").read_text(); js = (VOR / "seite.js").read_text()
 page = ('<title>Projektstand synava medavis</title>\n'

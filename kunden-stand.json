@@ -1,5 +1,13 @@
 {
- "ausblenden": ["entscheidungen"],
+ "arbeitsergebnisse": [
+  {
+   "titel": "Klickbarer Prototyp",
+   "link": "https://360vier.github.io/syn001-prototyp/"
+  }
+ ],
+ "ausblenden": [
+  "entscheidungen"
+ ],
  "seit": "2026-11-18",
  "jour_fixe": {
   "erster": "2026-11-18",
@@ -57,13 +65,7 @@
     5
    ],
    "stichworte": [],
-   "stand": "Die Sitemap liegt seit 26.11. überarbeitet bei euch, eure Kommentare sind eingearbeitet. Seit 27.11. zeigen die ConceptCards, was auf welcher Seite erzählt wird, mit acht Vorlagen fürs Design.",
-   "naechstes": [
-    {
-     "wer": "gemeinsam",
-     "text": "Welche Seitentypen gehören zum ersten Go-live?"
-    }
-   ]
+   "stand": "Die Sitemap liegt seit 26.11. überarbeitet bei euch, eure Kommentare sind eingearbeitet. Seit 27.11. zeigen die ConceptCards, was auf welcher Seite erzählt wird, mit acht Vorlagen fürs Design."
   },
   {
    "id": "design",
@@ -98,14 +100,6 @@
    "stichworte": [],
    "stand": "Erste Erkenntnisse aus dem SEO-Check liegen seit 01.12. vor, unter anderem zur Domain: medavis.com mit Verzeichnissen je Sprache, die Schweiz mit eigenen Sprachfassungen. Wir arbeiten das Feedback bis 10.12. in die Sitemap ein.",
    "naechstes": [
-    {
-     "wer": "euch",
-     "text": "Wettbewerberliste und euren Leitfaden für Inhalte schicken"
-    },
-    {
-     "wer": "euch",
-     "text": "Domain und Schweiz entscheiden"
-    },
     {
      "wer": "uns",
      "text": "Feedback aus dem SEO-Check in die Sitemap einarbeiten",

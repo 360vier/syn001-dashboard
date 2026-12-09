@@ -118,6 +118,11 @@ button { font: inherit; color: inherit; }
 .seite { display: grid; gap: 16px; }
 .box { padding: 20px 22px; }
 .box h3 { margin: 0 0 10px; font-size: 20px; font-weight: 500; }
+.ael { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ael a { display: inline-block; padding: 7px 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent;
+  font-size: 15px; font-weight: 500; line-height: 1.2; text-decoration: none; color: var(--ink); }
+.ael a:hover { background: var(--ink); color: var(--surface); }
+.ael a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .tl { list-style: none; margin: 0; padding: 0; }
 .tl li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 14px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .tl li:first-child { border-top: 0; padding-top: 2px; }
