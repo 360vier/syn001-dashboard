@@ -252,7 +252,8 @@ for x in (KAG or {}).get("punkte", []):
     ag_li(x["t"], E(x.get("h", "")), [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])}</a>' for l in x.get("links", [])],
           x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer")
 for x in SCHWER.get(naechster.isoformat(), []):
-    ag_li(x["t"], E(x.get("h", "")), [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])}</a>' for l in x.get("links", [])], x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer", '<span class="tag jf">Schwerpunkt</span>')
+    _pk = [(f'<b>{E(a)}:</b> {E(b)}' if b else E(a)) for a, _, b in (y.partition(": ") for y in x.get("punkte", []))]
+    ag_li(x["t"], E(x.get("h", "")), _pk + [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])}</a>' for l in x.get("links", [])], x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer", '<span class="tag jf">Schwerpunkt</span>')
 for x in ([] if KAG else akt.get("jf", [])):
     ag_li(x["t"], E(x.get("h", "")), (), x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "", f'<span class="tag">{E(akt["name"])}</span>')
 if offen and not KAG:

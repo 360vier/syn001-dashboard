@@ -810,8 +810,18 @@
   "2026-12-09": [
    {
     "t": "Prüfschleife Design: Grundrichtung abstimmen",
-    "h": "Nach eurem Feedback überarbeiten wir den Prototyp gerade: ruhiger, strukturierter, technischer. Im Jour fixe zeigen wir den Stand der Überarbeitung und stimmen die Grundrichtung mit euch ab, bevor wir ins Detail gehen. Texte im Prototyp bleiben Platzhalter.",
-    "ziel": "weg"
+    "h": "Euer Feedback vom 07.12. in Kürze. Im Jour fixe zeigen wir den Stand der Überarbeitung und stimmen die Grundrichtung mit euch ab, bevor wir ins Detail gehen.",
+    "ziel": "weg",
+    "punkte": [
+     "Kern: ruhiger, strukturierter, etwas technischer, weniger verspielt und bunt. Die Seite soll nach Verlässlichkeit und Marktführer wirken, nicht nach Startup. Sie richtet sich an Entscheider aus großen Organisationen, oft mit technischem Hintergrund.",
+     "Richtung: ein Mittelweg zwischen Prototyp und radiance365.com. Maßstab sind die Farbwelt der Globus-Sektion und das RIS-Dashboard, Gegenbeispiel ist das Workflow-Element.",
+     "Brand Guide: Der Gesamtansatz bleibt, der Styleguide ist nicht in jedem Detail bindend. Der Flow wird prominenter als nur im Header, aber nicht überall bewegt.",
+     "Leitplanken: Wechsel von Blau und Weiß wie in V1, weniger Farben je Sektion mit hellen Highlights, weniger Bewegung gleichzeitig, größere Fließtexte, keine organischen Formen aus dem Logo, Navigation und Logo auch vor hellen Flächen gut lesbar.",
+     "Bildwelt: Screenshots ohne Monitore und Icons, Anwenderszenen sparsam. Stockvideos nur mit eigenen Screenshots, sonst KI-generiert.",
+     "Sofort im Prototyp: Ansprechpartner-Foto ersetzen und eine Kundenstimme herausnehmen, gewählte Navigation sticky, Produktliste um booking4med und InformMe ergänzen, portal4med zweigeteilt, „Produkte“ statt „Module“, Controlling und Auswertung raus, Platzhalter bei unstimmigen Inhalten, Newsletter wie bisher.",
+     "Je Element: Von 19 Elementen gefallen euch Ablauf in Schritten, Kennzahlen, Kundenstimmen, RIS-Dashboard und FAQ mit Checkliste. Neu denken: Ansprechpartner-CTA und Globus. Offen: Begriffs-Laufband. Die übrigen überarbeiten wir.",
+     "Euer Wunsch zum Vorgehen, noch offen: erst die Designrichtung abstimmen. Für die Abstimmung mit eurer Geschäftsführung im Dezember gilt „weniger ist mehr“, eventuell vorab nur ein Moodboard und der Prototyp erst im Termin. Danach Look and Feel mit Inhalten."
+    ]
    },
    {
     "t": "SEO und GEO: Stand der internen Abstimmung",
