@@ -112,6 +112,8 @@ for t in ALLE.values():
 
 # Entscheidungslog: nur was euch betrifft. Offen = offene Frage, zur Freigabe = eure Freigabe steht aus, bestätigt = freigegeben.
 DLX = KS.get("entscheidungen", {})
+# Bereiche vorübergehend ausblenden (bleiben im Code): kunden-stand.json → "ausblenden": ["entscheidungen", …]
+AUS = set(KS.get("ausblenden", []))
 CLUSTER = {"PM": "Zusammenarbeit", "Design": "Design", "Technik": "Technik"}
 ent = []
 for t in tasks(R["liste_decision_log"], tok):
@@ -207,7 +209,7 @@ kz = []
 if ms_next:
     _t = (d(ms_next["datum"]) - heute).days
     kz.append(f'<li><a href="#{"weg" if WEG else "jourfixe"}"><i class="dot d-brand"></i><b>{_t}</b><span>{"Tag" if _t == 1 else "Tage"} {E(ms_next["kurz"])}</span></a></li>')
-kz.append(f'<li><a href="#entscheidungen"><i class="dot d-orange"></i><b>{len(offen)}</b><span>offene {"Frage" if len(offen) == 1 else "Fragen"}</span></a></li>')
+if "entscheidungen" not in AUS: kz.append(f'<li><a href="#entscheidungen"><i class="dot d-orange"></i><b>{len(offen)}</b><span>offene {"Frage" if len(offen) == 1 else "Fragen"}</span></a></li>')
 kz.append(f'<li><a href="#aufgaben"><i class="dot ring d-orange"></i><b>{len(euch)}</b><span>{"Aufgabe" if len(euch) == 1 else "Aufgaben"} bei euch'
           + (f', {n_ueber} überfällig' if n_ueber else "") + '</span></a></li>')
 kz.append(f'<li><a href="#jourfixe"><i class="dot ring d-hell"></i><b>{wtag(naechster)}</b><span>{E(JF["zeit"])} · nächster Jour fixe</span></a></li>')
@@ -229,8 +231,13 @@ ag = []
 def ag_li(titel, hint="", punkte=(), ziel=None, ziel_text="", cls="", marke=""):
     pu = ("<ul>" + "".join(f"<li>{x}</li>" for x in punkte) + "</ul>") if punkte else ""
     if ziel == "lieferungen": ziel, ziel_text = "ia", ZIEL["ia"]
+    if ziel in AUS: ziel = None
     zu = f'<a class="zu" href="#{ziel}">{E(ziel_text)} →</a>' if ziel else ""
-    ag.append(f'<li class="{cls}"><div><h3>{E(titel)}{marke}</h3>' + (f"<p>{hint}</p>" if hint else "") + pu + zu + "</div></li>")
+    body = (f"<p>{hint}</p>" if hint else "") + pu + zu
+    kopf_ = f'<h3>{E(titel)}{marke}</h3>'
+    # Akkordeon: jeder Agendapunkt klappt auf, der erste ist offen
+    inner = (f'<details class="agd"{" open" if not ag else ""}><summary>{kopf_}</summary><div class="agb">{body}</div></details>' if body else f'<div>{kopf_}</div>')
+    ag.append(f'<li class="{cls}">{inner}</li>')
 ZIEL = {"weg": "Zur Timeline", "entscheidungen": "Zu den Entscheidungen", "ia": "Zur Informationsarchitektur", "aufgaben": "Zu den Aufgaben"}
 _seit_ev = [x for x in EV if d(x["datum"]) >= seit]
 ag_li(f"Seit dem letzten Jour fixe am {tag(letzter)}" if letzter else "Seit dem Start",
@@ -411,7 +418,7 @@ sek_vl = (f'<section class="sek" id="verlauf">' + kopf("Verlauf", "Was passiert 
 # ---------- Seite ----------
 SEK = [("jourfixe", "Jour fixe", sek_jf), ("weg", "Timeline", sek_weg), ("entscheidungen", "Entscheidungen", sek_ent), ("aufgaben", "Aufgaben", sek_auf),
        ("ia", "Informationsarchitektur", sek_ia), ("ergebnisse", "Deliverables", sek_erg)]
-SEK = [s for s in SEK if s[2]]
+SEK = [s for s in SEK if s[2] and s[0] not in AUS]
 snav = '<nav class="snav" aria-label="Abschnitte"><div class="wrap"><ul>' + "".join(f'<li><a href="#{i}">{E(n)}</a></li>' for i, n, _ in SEK) + "</ul></div></nav>"
 _lg = {}
 for x in KS.get("links", []): _lg.setdefault(x["gruppe"], []).append(x)
