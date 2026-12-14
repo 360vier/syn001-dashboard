@@ -311,6 +311,55 @@
    "thema": "inhalte",
    "text": "Textarbeit an den ConceptCards: Ihr habt die Arbeit im Claude-Artefakt getestet, wir bleiben dabei.",
    "ticket": "124h8htgryn"
+  },
+  {
+   "datum": "2026-12-10",
+   "typ": "ticket",
+   "thema": "design",
+   "text": "Überarbeitetes Design an euch: Entwurf der Look-and-Feel-Präsentation und neuer Stand im Prototyp.",
+   "ticket": "124h8hthhh2"
+  },
+  {
+   "datum": "2026-12-10",
+   "typ": "ticket",
+   "thema": "design",
+   "text": "Euer Feedback: Die Richtung stimmt. Wünsche: mehr Flow als Hintergrund, mehr Leuchteffekte, Hero ohne farbige Hinterlegung. Den Prototyp zeigt ihr erst im Termin mit eurer Geschäftsführung.",
+   "ticket": "124h8hthhh2"
+  },
+  {
+   "datum": "2026-12-11",
+   "typ": "mail",
+   "thema": "seo",
+   "text": "SEO-Empfehlung zum Lösungsbereich an euch: jede Lösung eine eigene Seite, dazu vier Punkte zur Entscheidung.",
+   "mail": "Mail „Lösungsbereich medavis.de: Welche Seiten brauchen wir wirklich?“"
+  },
+  {
+   "datum": "2026-12-11",
+   "typ": "mail",
+   "thema": "orga",
+   "text": "Präsentation zur Plattform-Entscheidung für eure Geschäftsführung an euch. Am 14.12. habt ihr bestätigt: Sie passt so.",
+   "mail": "Mail „Plattform-Empfehlung für eure Geschäftsführung am 18.12.“"
+  },
+  {
+   "datum": "2026-12-11",
+   "typ": "mail",
+   "thema": "technik",
+   "text": "Eure Sicherheitsanforderungen an die Website als Dokument erhalten. Wir prüfen sie für das Angebot im Januar.",
+   "mail": "Mail „Offene Punkte / Projektstand“"
+  },
+  {
+   "datum": "2026-12-14",
+   "typ": "ticket",
+   "thema": "inhalte",
+   "text": "Content-Termin: Fahrplan für die Texte bis zum Redaktionsschluss am 25.03. Die Mustertexte für Startseite, Kliniken und RIS kommen am 15.01.",
+   "ticket": "124h8hthqza"
+  },
+  {
+   "datum": "2026-12-14",
+   "typ": "ticket",
+   "thema": "inhalte",
+   "text": "Rückfragen zu den Zertifikaten auf medavis.de geklärt.",
+   "ticket": "124h8hthrrr"
   }
  ],
  "termine": [
@@ -325,14 +374,29 @@
    "text": "Eure Geschäftsführung: Freigabe, Einzelseiten oder Multisite"
   },
   {
+   "datum": "2026-12-22",
+   "wann": "22.12.",
+   "text": "Concept-Wireframes für Einrichtungs- und Lösungsseite"
+  },
+  {
    "datum": "2027-01-15",
    "wann": "Mitte Januar",
    "text": "Angebot für die gesamte Umsetzung (Vorschlag)"
   },
   {
+   "datum": "2027-01-15",
+   "wann": "15.01.",
+   "text": "Eure Mustertexte für Startseite, Kliniken und RIS"
+  },
+  {
    "datum": "2027-01-29",
    "wann": "Ende Januar",
    "text": "Prototyp, Beauftragung der Umsetzung, Ende der Ideation"
+  },
+  {
+   "datum": "2027-03-25",
+   "wann": "25.03.",
+   "text": "Redaktionsschluss für alle Texte"
   }
  ],
  "links": [
@@ -838,6 +902,46 @@
     "t": "Vorabblick auf die Übergabe am 11.12.",
     "h": "Wir zeigen den Stand, den ihr am 11.12. zum Feedback bekommt, und klären letzte Punkte.",
     "ziel": "weg"
+   }
+  ],
+  "2026-12-16": [
+   {
+    "t": "SEO: vier Entscheidungen zum Lösungsbereich",
+    "h": "Unsere Empfehlung vom 11.12.: Jede Lösung bekommt eine eigene Seite. Weitere Unterseiten gibt es nur für Themen, nach denen gezielt gesucht wird, alles andere wird ein Abschnitt auf der Lösungsseite. An vier Stellen weicht das von der bisherigen Sitemap ab. Eure Rückfragen gehen wir gemeinsam durch, danach übernehmen wir das Ergebnis in Sitemap und ConceptCards.",
+    "punkte": [
+     "RIS-Wechsel und Datenübernahme: eigene Seite schon zum Start, weil das Thema durch das Supportende von i.s.h.med gerade gesucht wird.",
+     "RIS oder KIS-Modul: eigene Seite früher als geplant, weil die Frage in Kliniken typisch ist.",
+     "RIS für mehrere Standorte: keine eigene Seite, weil die Seite „Praxisverbünde“ dasselbe beantwortet.",
+     "CD-Import: Abschnitt auf der PACS-Seite statt eigener Seite, weil kaum danach gesucht wird."
+    ],
+    "ziel": "ia",
+    "links": [
+     {
+      "titel": "Empfehlung in ClickUp",
+      "link": "https://app.clickup.com/t/2468338/124h8hthaha"
+     }
+    ]
+   },
+   {
+    "t": "Content-Fahrplan bis zum Redaktionsschluss",
+    "h": "Aus dem Content-Termin am 14.12.: Ihr liefert die Texte, wir liefern Concept-Wireframes und Hinweise zu SEO und GEO. Texte im Prototyp dienen nur zur Orientierung.",
+    "punkte": [
+     "Wir: 22.12. Concept-Wireframes für Einrichtungs- und Lösungsseite, ab 22.01. Prototyp anhand eurer Musterseiten, bis 29.01. Concept-Wireframes der übrigen Seitentypen.",
+     "Ihr: 15.01. Mustertexte für Startseite, Kliniken und RIS. Danach in drei Phasen von Februar bis Mitte März die übrigen Texte, die Reihenfolge ist noch offen.",
+     "Bestand: 15. bis 19.03. Customer Stories, Fachartikel und News übernehmen oder kürzen. In jeder Phase gehören Metadaten, Bilder und Alt-Texte dazu.",
+     "Sprachen: Die Schweiz auf Deutsch folgt bis Ende Mai, Französisch und Italienisch danach.",
+     "Noch offen: Kommt Englisch zum Go-live oder danach?"
+    ],
+    "links": [
+     {
+      "titel": "Fahrplan in ClickUp",
+      "link": "https://app.clickup.com/t/2468338/124h8hthqza"
+     }
+    ]
+   },
+   {
+    "t": "Vorbereitung auf eure Geschäftsführung am 18.12.",
+    "h": "Die Präsentation zur Plattform-Entscheidung passt für euch. Das Design zeigt ihr über die Look-and-Feel-Präsentation und steigt live im Termin in Hero und Prototyp ein. Zu Domain und Schweiz ergänzen wir die Gründe, damit am 18.12. alle wissen, was sich strukturell ändert und warum."
    }
   ]
  }
