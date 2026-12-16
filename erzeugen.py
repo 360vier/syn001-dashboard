@@ -201,6 +201,10 @@ def links_ev(x):
     return o
 def kopf(label, titel, intro=""):
     return (f'<p class="label">{E(label)}</p>' if label else "") + f'<h2>{titel}</h2>' + (f'<p class="intro">{intro}</p>' if intro else "")
+def gruppe_links(g): return [x for x in KS.get("links", []) if g and x["gruppe"] == g]  # Links einer Gruppe der Linkliste, z. B. für Agenda und Aufgaben
+def aufg_links(x):  # Unterlagen zu einer Aufgabe: kunden-stand.json → "aufgaben_links" (Ticket-ID → Linkgruppe)
+    xs = gruppe_links(KS.get("aufgaben_links", {}).get((x.get("url") or "").rstrip("/").split("/")[-1]))
+    return '<br><span class="muted">Unterlagen: </span>' + " · ".join(tk(l["link"], l["titel"]) for l in xs) if xs else ""
 def plural(n, eins, viele): return f"{n} {eins if n == 1 else viele}"
 
 # ---------- Einstieg ----------
@@ -254,7 +258,7 @@ for x in (KAG or {}).get("punkte", []):
           x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer")
 for x in SCHWER.get(naechster.isoformat(), []):
     _pk = [(f'<b>{E(a)}:</b> {E(b)}' if b else E(a)) for a, _, b in (y.partition(": ") for y in x.get("punkte", []))]
-    ag_li(x["t"], E(x.get("h", "")), _pk + [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])}</a>' for l in x.get("links", [])], x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer", '<span class="tag jf">Schwerpunkt</span>')
+    ag_li(x["t"], E(x.get("h", "")), _pk + [f'<a href="{E(l["link"])}" target="_blank" rel="noopener">{E(l["titel"])}</a>' for l in gruppe_links(x.get("links_gruppe")) + x.get("links", [])], x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "schwer", '<span class="tag jf">Schwerpunkt</span>')
 for x in ([] if KAG else akt.get("jf", [])):
     ag_li(x["t"], E(x.get("h", "")), (), x.get("ziel"), ZIEL.get(x.get("ziel"), ""), "", f'<span class="tag">{E(akt["name"])}</span>')
 if offen and not KAG:
@@ -350,10 +354,10 @@ sek_ent = (f'<section class="sek" id="entscheidungen">' + kopf("", "Entscheidung
 # ---------- Aufgaben ----------
 def zl_euch(x):
     r = faellig(x) + tk(x.get("url"))
-    return (f'<li><span>{E(x["text"])}</span><span class="r">{r or "<span>ohne Ticket</span>"}</span>'
+    return (f'<li><span>{E(x["text"])}{aufg_links(x)}</span><span class="r">{r or "<span>ohne Ticket</span>"}</span>'
             f'<span class="th">{E(TNAME.get(x["thema"], ""))}' + (" · gemeinsam" if x["wer"] == "gemeinsam" else "") + "</span></li>")
 def zl_uns(x):
-    return (f'<li><span>{E(x["text"])}</span><span class="r">' + (f'<span>{E(x["st"])}</span>' if x.get("st") else "") + (tk(x.get("url")) or "<span>ohne Ticket</span>")
+    return (f'<li><span>{E(x["text"])}{aufg_links(x)}</span><span class="r">' + (f'<span>{E(x["st"])}</span>' if x.get("st") else "") + (tk(x.get("url")) or "<span>ohne Ticket</span>")
             + f'</span><span class="th">{E(TNAME.get(x["thema"], ""))}</span></li>')
 sek_auf = (f'<section class="sek" id="aufgaben">' + kopf("", "Aufgaben", "Live aus ClickUp. Bei euch steht Überfälliges oben.")
            + f'<div class="auf"><div class="card spalte"><h3><i class="dot d-orange"></i>Bei euch<span class="n">{len(euch)}</span></h3><ul class="zl">'

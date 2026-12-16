@@ -100,7 +100,9 @@
    "epics": [
     6
    ],
-   "stichworte": [],
+   "stichworte": [
+    "SEO"
+   ],
    "stand": "Erste Erkenntnisse aus dem SEO-Check liegen seit 01.12. vor, unter anderem zur Domain: medavis.com mit Verzeichnissen je Sprache, die Schweiz mit eigenen Sprachfassungen. Die Empfehlung zum Lösungsbereich liegt seit 11.12. bei euch, im Jour fixe am 16.12. klären wir eure Rückfragen und vier Entscheidungen.",
    "naechstes": [
     {
@@ -458,6 +460,26 @@
    "gruppe": "Arbeitsergebnisse",
    "titel": "Miro-Board: Konzept und Feedback zur Workshop-Dokumentation",
    "link": "https://miro.com/app/board/uXjVER3wrrM=/"
+  },
+  {
+   "gruppe": "SEO-Unterlagen vom 11.12.",
+   "titel": "SEO-Lösungsbereich_medavis (PDF)",
+   "link": "https://drive.google.com/file/d/1N8n74_ypmN_SrEHK-ENwjcFsUe25iwFf/preview"
+  },
+  {
+   "gruppe": "SEO-Unterlagen vom 11.12.",
+   "titel": "SEO-Kannibalisierung-Lösungsseiten_medavis (PDF)",
+   "link": "https://drive.google.com/file/d/15inH71Ox2x5dbvUfUPmrk_JvzE1vkRzN/preview"
+  },
+  {
+   "gruppe": "SEO-Unterlagen vom 11.12.",
+   "titel": "Keywords Lösungen medavis.de (Tabelle)",
+   "link": "https://docs.google.com/spreadsheets/d/1uHK1i9Pkg9S7Zt2S94HUtcJVk2i6kbL1TwAEw7de87w/preview"
+  },
+  {
+   "gruppe": "SEO-Unterlagen vom 11.12.",
+   "titel": "Kannibalisierende URLs medavis.de (Tabelle)",
+   "link": "https://docs.google.com/spreadsheets/d/1lj0wBEVQD34pOunsw-tWUnCXhOSwvCeWzB1kP4MoS0E/preview"
   },
   {
    "gruppe": "Ablage",
@@ -929,7 +951,8 @@
       "titel": "Empfehlung in ClickUp",
       "link": "https://app.clickup.com/t/2468338/124h8hthaha"
      }
-    ]
+    ],
+    "links_gruppe": "SEO-Unterlagen vom 11.12."
    },
    {
     "t": "Content-Fahrplan bis zum Redaktionsschluss",
@@ -953,5 +976,8 @@
     "h": "Die Präsentation zur Plattform-Entscheidung passt für euch. Das Design zeigt ihr über die Look-and-Feel-Präsentation und steigt live im Termin in Hero und Prototyp ein. Zu Domain und Schweiz ergänzen wir die Gründe, damit am 18.12. alle wissen, was sich strukturell ändert und warum."
    }
   ]
+ },
+ "aufgaben_links": {
+  "124h8hthaha": "SEO-Unterlagen vom 11.12."
  }
 }
