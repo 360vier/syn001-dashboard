@@ -142,6 +142,7 @@ while _k <= heute + dt.timedelta(days=200):
     if _k.isoformat() not in _aus: jf_alle.append(_k)
     _k += dt.timedelta(days=7)
 jf_nr = {x: i + 1 for i, x in enumerate(jf_alle)}
+def jf_zeit(x): return JF.get("zeiten", {}).get(x.isoformat(), JF["zeit"])  # abweichende Uhrzeit für einzelne Termine
 naechster = next(x for x in jf_alle if x > heute or (x == heute and jetzt_std < 12))
 _i = jf_alle.index(naechster)
 letzter = jf_alle[_i - 1] if _i else None
@@ -212,7 +213,7 @@ if ms_next:
 if "entscheidungen" not in AUS: kz.append(f'<li><a href="#entscheidungen"><i class="dot d-orange"></i><b>{len(offen)}</b><span>offene {"Frage" if len(offen) == 1 else "Fragen"}</span></a></li>')
 kz.append(f'<li><a href="#aufgaben"><i class="dot ring d-orange"></i><b>{len(euch)}</b><span>{"Aufgabe" if len(euch) == 1 else "Aufgaben"} bei euch'
           + (f', {n_ueber} überfällig' if n_ueber else "") + '</span></a></li>')
-kz.append(f'<li><a href="#jourfixe"><i class="dot ring d-hell"></i><b>{wtag(naechster)}</b><span>{E(JF["zeit"])} · nächster Jour fixe</span></a></li>')
+kz.append(f'<li><a href="#jourfixe"><i class="dot ring d-hell"></i><b>{wtag(naechster)}</b><span>{E(jf_zeit(naechster))} · nächster Jour fixe</span></a></li>')
 phs = ""
 for i, p in enumerate(PH, 1):
     if p["b"] < heute: zst, pp = "fertig", 100
@@ -280,7 +281,7 @@ ag_li(f"Bis zum Jour fixe am {tag(danach)}", "Was bis zum nächsten Termin passi
 _tl = []
 for x in jf_alle[_i:_i + 3]:
     sp = SCHWER.get(x.isoformat())
-    _tl.append((x, f'<li class="jfz"><span class="w">{wtag(x)}</span><span>Jour fixe {jf_nr[x]}, {E(JF["zeit"])}' + (f' · {E(sp[0]["t"])}' if sp else "") + "</span></li>"))
+    _tl.append((x, f'<li class="jfz"><span class="w">{wtag(x)}</span><span>Jour fixe {jf_nr[x]}, {E(jf_zeit(x))}' + (f' · {E(sp[0]["t"])}' if sp else "") + "</span></li>"))
 for x in KS["termine"]:
     if x["datum"] and d(x["datum"]) >= heute:
         _tl.append((d(x["datum"]), f'<li><span class="w">{E(x["wann"])}</span><span>{E(x["text"])}' + (f'<br>{wer_chip(x["wer"])}' if x.get("wer") == "euch" else "") + "</span></li>"))
@@ -289,7 +290,7 @@ _tl = "".join(t for _, t in sorted(_tl, key=lambda y: y[0])[:8])
 _ae = KS.get("arbeitsergebnisse", []) + (KS.get("informationsarchitektur") or {}).get("artefakte", [])
 _ae_box = (f'<div class="card box ae"><h3>Arbeitsergebnisse</h3><ul class="ael">'
            + "".join(f'<li><a href="{E(x["link"])}" target="_blank" rel="noopener">{E(x["titel"])}</a></li>' for x in _ae) + "</ul></div>") if _ae else ""
-sek_jf = (f'<section class="sek" id="jourfixe">' + kopf(f"Nächster Jour fixe · Nr. {jf_nr[naechster]}", f'{WTL[naechster.weekday()]}, {tag(naechster)}, {E(JF["zeit"])} Uhr',
+sek_jf = (f'<section class="sek" id="jourfixe">' + kopf(f"Nächster Jour fixe · Nr. {jf_nr[naechster]}", f'{WTL[naechster.weekday()]}, {tag(naechster)}, {E(jf_zeit(naechster))} Uhr',
           (E(KAG["sub"]) + (f' <a href="{E(KAG["link"]["link"])}" target="_blank" rel="noopener">{E(KAG["link"]["titel"])}</a>' if KAG.get("link") else "")) if KAG else
           "Die Agenda ergibt sich aus Phase und Stand: feste Punkte in jedem Termin, dazu der Schwerpunkt dieser Woche. Jeder Punkt führt zu den Details weiter unten.")
           + f'<div class="jfl"><ol class="ag">{"".join(ag)}</ol><div class="seite">{_ae_box}<div class="card box"><h3>Termine</h3><ul class="tl">{_tl}</ul></div></div></div></section>')

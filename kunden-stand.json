@@ -16,7 +16,10 @@
   "aussetzen": [
    "2026-12-23",
    "2026-12-30"
-  ]
+  ],
+  "zeiten": {
+   "2026-12-16": "10:45"
+  }
  },
  "themen": [
   {
@@ -98,12 +101,11 @@
     6
    ],
    "stichworte": [],
-   "stand": "Erste Erkenntnisse aus dem SEO-Check liegen seit 01.12. vor, unter anderem zur Domain: medavis.com mit Verzeichnissen je Sprache, die Schweiz mit eigenen Sprachfassungen. Wir arbeiten das Feedback bis 10.12. in die Sitemap ein.",
+   "stand": "Erste Erkenntnisse aus dem SEO-Check liegen seit 01.12. vor, unter anderem zur Domain: medavis.com mit Verzeichnissen je Sprache, die Schweiz mit eigenen Sprachfassungen. Die Empfehlung zum Lösungsbereich liegt seit 11.12. bei euch, im Jour fixe am 16.12. klären wir eure Rückfragen und vier Entscheidungen.",
    "naechstes": [
     {
      "wer": "uns",
-     "text": "Feedback aus dem SEO-Check in die Sitemap einarbeiten",
-     "bis": "10.12."
+     "text": "SEO-Feedback und das Ergebnis der vier Entscheidungen in Sitemap und ConceptCards übernehmen"
     }
    ]
   }
@@ -360,6 +362,13 @@
    "thema": "inhalte",
    "text": "Rückfragen zu den Zertifikaten auf medavis.de geklärt.",
    "ticket": "124h8hthrrr"
+  },
+  {
+   "datum": "2026-12-14",
+   "typ": "mail",
+   "thema": "seo",
+   "text": "Euer Feedback zur SEO-Empfehlung: Die meisten Punkte sind nachvollziehbar, die übrigen Rückfragen klären wir gemeinsam im Jour fixe.",
+   "mail": "Mail „Lösungsbereich medavis.de: Welche Seiten brauchen wir wirklich?“"
   }
  ],
  "termine": [
@@ -906,8 +915,8 @@
   ],
   "2026-12-16": [
    {
-    "t": "SEO: vier Entscheidungen zum Lösungsbereich",
-    "h": "Unsere Empfehlung vom 11.12.: Jede Lösung bekommt eine eigene Seite. Weitere Unterseiten gibt es nur für Themen, nach denen gezielt gesucht wird, alles andere wird ein Abschnitt auf der Lösungsseite. An vier Stellen weicht das von der bisherigen Sitemap ab. Eure Rückfragen gehen wir gemeinsam durch, danach übernehmen wir das Ergebnis in Sitemap und ConceptCards.",
+    "t": "SEO: eure Rückfragen und vier Entscheidungen zum Lösungsbereich",
+    "h": "Wir starten um 10:45, unser SEO-Experte ist für diesen Teil dabei. Zuerst klären wir eure Rückfragen zu den Unterlagen vom 11.12. Unsere Empfehlung: Jede Lösung bekommt eine eigene Seite, weitere Unterseiten gibt es nur für Themen, nach denen gezielt gesucht wird. Danach entscheiden wir die vier Punkte, an denen das von der bisherigen Sitemap abweicht, und übernehmen das Ergebnis in Sitemap und ConceptCards.",
     "punkte": [
      "RIS-Wechsel und Datenübernahme: eigene Seite schon zum Start, weil das Thema durch das Supportende von i.s.h.med gerade gesucht wird.",
      "RIS oder KIS-Modul: eigene Seite früher als geplant, weil die Frage in Kliniken typisch ist.",
