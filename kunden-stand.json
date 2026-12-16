@@ -92,7 +92,13 @@
     "IT",
     "Hosting"
    ],
-   "stand": "Wir bereiten die Fragen an eure IT vor und setzen die Arbeitsumgebung auf. Hosting und Betreuung von synava, radiance365 und Bannwaldradiologie übernehmen wir gern, dafür brauchen wir noch ein paar Infos von euch."
+   "stand": "Wir bereiten die Fragen an eure IT vor und setzen die Arbeitsumgebung auf. Hosting und Betreuung von synava, radiance365 und Bannwaldradiologie übernehmen wir gern, dafür brauchen wir noch ein paar Infos von euch.",
+   "naechstes": [
+    {
+     "wer": "uns",
+     "text": "Übersetzung mit Claude vorbereiten: Entwürfe entstehen direkt im Redaktionssystem, eure Redaktion prüft und gibt frei. Details im Angebot Mitte Januar"
+    }
+   ]
   },
   {
    "id": "seo",
